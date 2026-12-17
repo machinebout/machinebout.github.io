@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13-Week Cash Flow Forecast Example: a worked example with real numbers | Lowpoint</title>
+<meta name="description" content="A complete worked example of a 13-week cash flow forecast for a small trading business: every week's cash in, cash out and closing balance, the week the balance falls below the safety buffer, why a monthly forecast misses it, and two ways to fix it.">
+<link rel="canonical" href="https://machinebout.github.io/lowpoint/13-week-cash-flow-forecast-example/">
+<meta property="og:title" content="13-Week Cash Flow Forecast Example, week by week">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/lowpoint/13-week-cash-flow-forecast-example/">
+<style>
+body{margin:0;background:#f6f7f5;color:#17231f;font:17px/1.65 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+main{max-width:820px;margin:0 auto;padding:30px 20px 50px}
+.brand{font-weight:800;letter-spacing:.02em;color:#0f766e;font-size:15px;text-transform:uppercase;text-decoration:none}
+h1{font-size:34px;line-height:1.18;margin:8px 0 12px}
+h2{font-size:23px;margin:34px 0 8px}
+p,li{color:#28362f}
+.lead{font-size:19px;color:#44534d}
+.box{background:#fff;border:1px solid #0f766e;border-radius:12px;padding:18px;margin:22px 0}
+.btn{display:inline-block;background:#0f766e;color:#fff;border-radius:8px;padding:10px 17px;font-weight:700;text-decoration:none;margin:6px 8px 0 0}
+.btn.ghost{background:transparent;color:#0f766e;border:1px solid #0f766e}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;background:#fff}
+td,th{border:1px solid #d9ddd8;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#e6f4f1}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.low td{background:#fdecea;font-weight:700}
+td.neg{color:#b42318}
+a{color:#0f766e}
+footer{color:#5d6b66;font-size:13px;margin-top:40px}
+@media(max-width:620px){h1{font-size:28px}}
+</style>
+</head>
+<body>
+<main>
+<a class="brand" href="/lowpoint/">Lowpoint</a>
+<h1>13-Week Cash Flow Forecast Example</h1>
+<p class="lead">Most explanations of the 13-week cash flow forecast stop at the theory. This one goes through a complete example, week by week, for a small trading business, and shows the thing the method exists for: one week that drops below the safety line while every month-end looks fine.</p>
+
+<h2>The business</h2>
+<p>Sample Trading LLC is a small wholesale business with a handful of staff. All amounts are in AED; the logic is the same in any currency. On Monday 4 January it has <b>95,000</b> in the bank, and the owner does not want the balance to go below <b>40,000</b> (the buffer).</p>
+<table>
+<tr><th>Cash coming in</th><th>Cash going out</th></tr>
+<tr><td>
+Card and cash sales of about 9,000 every week.<br>
+Ten customer invoices between 12,750 and 64,000. Each has an expected payment date and a chance of arriving on time: a reliable customer is counted at 100%, a slow one at 60%, a doubtful one at 50%. One of the ten is due after the 13 weeks and stays outside the forecast.<br>
+A small other income of 1,500 every fourth week.
+</td><td>
+Nine supplier bills between 9,400 and 31,000, one of them due after the 13 weeks.<br>
+Payroll of 52,000 in weeks 4, 9 and 13.<br>
+Quarterly rent of 45,000 in week 2.<br>
+A VAT payment of 38,000 in week 5.<br>
+Loan repayments of 7,500 in weeks 3, 7 and 12.<br>
+Owner drawings of 5,000 in weeks 4, 9 and 13.<br>
+Utilities and subscriptions of 1,800 every week.
+</td></tr>
+</table>
+
+<h2>The forecast, week by week</h2>
+<div class="scroll">
+<table>
+<tr><th>Week</th><th>Starting</th><th class="n">Opening cash</th><th class="n">Cash in</th><th class="n">Cash out</th><th class="n">Net</th><th class="n">Closing cash</th><th>Against buffer</th></tr>
+<tr><td>1</td><td>4 Jan</td><td class="n">95,000</td><td class="n">70,200</td><td class="n">28,300</td><td class="n">41,900</td><td class="n">136,900</td><td>OK</td></tr>
+<tr><td>2</td><td>11 Jan</td><td class="n">136,900</td><td class="n">37,350</td><td class="n">65,000</td><td class="n neg">-27,650</td><td class="n">109,250</td><td>OK</td></tr>
+<tr><td>3</td><td>18 Jan</td><td class="n">109,250</td><td class="n">21,750</td><td class="n">9,300</td><td class="n">12,450</td><td class="n">121,700</td><td>OK</td></tr>
+<tr><td>4</td><td>25 Jan</td><td class="n">121,700</td><td class="n">10,500</td><td class="n">89,800</td><td class="n neg">-79,300</td><td class="n">42,400</td><td>OK, by 2,400</td></tr>
+<tr><td>5</td><td>1 Feb</td><td class="n">42,400</td><td class="n">61,000</td><td class="n">49,200</td><td class="n">11,800</td><td class="n">54,200</td><td>OK</td></tr>
+<tr><td>6</td><td>8 Feb</td><td class="n">54,200</td><td class="n">9,000</td><td class="n">1,800</td><td class="n">7,200</td><td class="n">61,400</td><td>OK</td></tr>
+<tr><td>7</td><td>15 Feb</td><td class="n">61,400</td><td class="n">60,200</td><td class="n">26,900</td><td class="n">33,300</td><td class="n">94,700</td><td>OK</td></tr>
+<tr><td>8</td><td>22 Feb</td><td class="n">94,700</td><td class="n">10,500</td><td class="n">1,800</td><td class="n">8,700</td><td class="n">103,400</td><td>OK</td></tr>
+<tr><td>9</td><td>1 Mar</td><td class="n">103,400</td><td class="n">35,100</td><td class="n">87,300</td><td class="n neg">-52,200</td><td class="n">51,200</td><td>OK</td></tr>
+<tr class="low"><td>10</td><td>8 Mar</td><td class="n">51,200</td><td class="n">9,000</td><td class="n">22,800</td><td class="n neg">-13,800</td><td class="n">37,400</td><td>BELOW, by 2,600</td></tr>
+<tr><td>11</td><td>15 Mar</td><td class="n">37,400</td><td class="n">29,000</td><td class="n">1,800</td><td class="n">27,200</td><td class="n">64,600</td><td>OK</td></tr>
+<tr><td>12</td><td>22 Mar</td><td class="n">64,600</td><td class="n">10,500</td><td class="n">28,400</td><td class="n neg">-17,900</td><td class="n">46,700</td><td>OK</td></tr>
+<tr><td>13</td><td>29 Mar</td><td class="n">46,700</td><td class="n">57,800</td><td class="n">58,800</td><td class="n neg">-1,000</td><td class="n">45,700</td><td>OK</td></tr>
+<tr><th colspan="3">Total for the 13 weeks</th><th class="n">421,900</th><th class="n">471,200</th><th class="n">-49,300</th><th class="n">45,700</th><th></th></tr>
+</table>
+</div>
+<p>Each week starts from the closing cash of the week before: closing cash = opening cash + cash in &minus; cash out. Uncertain invoices are counted at their chance, so a 40,000 invoice with a 50% chance appears as 20,000.</p>
+
+<h2>What the forecast says</h2>
+<ul>
+<li><b>The lowest point is week 10</b> (the week of 8 March): 37,400, which is 2,600 below the 40,000 buffer.</li>
+<li><b>Week 4 is a near miss:</b> payroll, owner drawings and a 31,000 supplier bill leave in the same week, and the balance falls by 79,300 to 42,400, only 2,400 above the buffer.</li>
+<li><b>The quarter as a whole loses 49,300</b> (421,900 in, 471,200 out). It carries a 45,000 rent payment and a 38,000 VAT payment, so a falling balance is expected; the question is how low it gets on the way.</li>
+</ul>
+
+<h2>Why a monthly forecast misses it</h2>
+<p>Look at the balance at the end of each month: 42,400 at the end of January (week 4), 103,400 at the end of February (week 8) and 45,700 at the end of March (week 13). All three are above the buffer. A monthly cash flow forecast of this same business would show no problem at all.</p>
+<p>The problem sits in the middle of March. Week 9 carries a payroll and a 28,500 supplier bill, week 10 has another 21,000 supplier bill, and only the regular 9,000 of sales comes in that week. The money that repairs the balance in week 11 is a doubtful invoice. This is what a weekly forecast is for: the dangerous moments in a small business are weeks, not months.</p>
+
+<h2>Two ways to fix week 10, decided in January</h2>
+<table>
+<tr><th>Action</th><th class="n">Week 10 closes at</th><th>Effect on later weeks</th></tr>
+<tr><td>Skip the 5,000 owner drawing in week 9</td><td class="n">42,400</td><td>Every later week is 5,000 higher until the drawing is taken.</td></tr>
+<tr><td>Agree with the supplier to pay the 21,000 bill one week later</td><td class="n">58,400</td><td>None: week 11 still closes at 64,600.</td></tr>
+</table>
+<p>Neither is dramatic, and that is the point. Seen nine weeks ahead, a shortfall is a phone call to a supplier. Seen in the week it happens, it is a missed payment.</p>
+<p>The forecast also shows where the real risk is: week 11 only recovers if a 40,000 invoice that is rated 50% arrives. If it does not arrive at all, week 11 closes 20,000 lower, at 44,600, and the weeks after it sit about 20,000 lower too, which puts weeks 12 and 13 below the buffer. That customer is the one to call first.</p>
+
+<div class="box">
+  <b>Build the same forecast for your business</b><br>
+  <a class="btn" href="/lowpoint/">Free online 13-week forecast</a>
+  <a class="btn ghost" href="/lowpoint/13-week-cash-flow-forecast-template/">Free Excel template and guide</a>
+  <a class="btn ghost" href="https://machinebout.gumroad.com/l/lowpoint-cash-flow-forecast" rel="noopener">Lowpoint Pro workbook, US$29</a>
+  <p style="margin:12px 0 0;font-size:15px">The online version and the Pro workbook place each invoice and bill in the right week from its date, apply the chance you give each invoice, and mark every week below your buffer. The numbers on this page were produced with them.</p>
+</div>
+
+<h2>How to read your own forecast the same way</h2>
+<ol>
+<li><b>Find the lowest closing balance</b> and the week it falls in. That is the number to manage, not the balance at the end of the quarter.</li>
+<li><b>Look at what leaves in that week and the week before.</b> Shortfalls nearly always come from two or three fixed payments landing together.</li>
+<li><b>Look at what the recovery depends on.</b> If the next good week relies on one uncertain invoice, treat that invoice as the real risk.</li>
+<li><b>Choose the cheapest action that moves one payment</b> across the low week, and make the call now.</li>
+<li><b>Roll the forecast forward every week</b> with the real bank balance.</li>
+</ol>
+
+<footer>Lowpoint is published by Machine Bout. Sample Trading LLC is an invented example. This page is general guidance for planning, not accounting, tax or legal advice. More free tools: <a href="/lowpoint/cash-runway-calculator/">cash runway calculator</a> · <a href="/lowpoint/payroll-cash-check/">can I make payroll? check</a></footer>
+</main>
+</body>
+</html>
