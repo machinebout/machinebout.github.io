@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Early Payment Discount Calculator (2/10 net 30): the real annual rate | Lowpoint</title>
+<meta name="description" content="Free early payment discount calculator. Enter terms such as 2/10 net 30 and an invoice amount to see the discount in money, the annualised interest rate behind it, and whether taking or offering the discount is worth it compared with your cost of borrowing.">
+<link rel="canonical" href="https://machinebout.github.io/lowpoint/early-payment-discount-calculator/">
+<meta property="og:title" content="Early Payment Discount Calculator (2/10 net 30)">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://machinebout.github.io/lowpoint/early-payment-discount-calculator/">
+<style>
+body{margin:0;background:#f6f7f5;color:#17231f;font:17px/1.65 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+main{max-width:820px;margin:0 auto;padding:30px 20px 50px}
+.brand{font-weight:800;letter-spacing:.02em;color:#0f766e;font-size:15px;text-transform:uppercase;text-decoration:none}
+h1{font-size:34px;line-height:1.18;margin:8px 0 12px}
+h2{font-size:23px;margin:34px 0 8px}
+p,li{color:#28362f}
+.lead{font-size:19px;color:#44534d}
+.box{background:#fff;border:1px solid #0f766e;border-radius:12px;padding:18px;margin:22px 0}
+.btn{display:inline-block;background:#0f766e;color:#fff;border-radius:8px;padding:10px 17px;font-weight:700;text-decoration:none;margin:6px 8px 0 0}
+.btn.ghost{background:transparent;color:#0f766e;border:1px solid #0f766e}
+table{border-collapse:collapse;width:100%;font-size:15.5px;background:#fff}
+td,th{border:1px solid #d9ddd8;padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#e6f4f1}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+a{color:#0f766e}
+footer{color:#5d6b66;font-size:13px;margin-top:40px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px 18px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}h1{font-size:28px}}
+label{display:block;font-weight:600;font-size:15px}
+label small{display:block;font-weight:400;color:#5d6b66;font-size:13px;line-height:1.35}
+input{width:100%;box-sizing:border-box;font:inherit;padding:9px 10px;border:1px solid #b9c2bd;border-radius:8px;margin-top:4px;background:#fffdf2}
+#headline{font-size:25px;font-weight:800;line-height:1.25;margin:0 0 6px;color:#0f766e}
+.muted{color:#5d6b66;font-size:14.5px}
+</style>
+</head>
+<body>
+<main>
+<a class="brand" href="/lowpoint/">Lowpoint</a>
+<h1>Early Payment Discount Calculator</h1>
+<p class="lead">Terms such as "2/10 net 30" mean: take 2% off if you pay within 10 days, otherwise pay the full amount in 30 days. Two percent sounds small. As an annual interest rate it is not. This calculator shows the real rate, from the buyer's side and the seller's side.</p>
+
+<div class="box">
+  <div class="grid">
+    <label>Discount, %
+      <small>The "2" in 2/10 net 30.</small>
+      <input id="disc" inputmode="decimal" value="2"></label>
+    <label>Pay within, days
+      <small>The "10" in 2/10 net 30.</small>
+      <input id="dday" inputmode="numeric" value="10"></label>
+    <label>Otherwise due in, days
+      <small>The "30" in 2/10 net 30.</small>
+      <input id="net" inputmode="numeric" value="30"></label>
+    <label>Invoice amount (optional)
+      <small>To see the discount in money.</small>
+      <input id="amount" inputmode="decimal" placeholder="e.g. 25,000"></label>
+    <label>Your cost of borrowing, % a year (optional)
+      <small>Overdraft or loan rate, to compare.</small>
+      <input id="borrow" inputmode="decimal" placeholder="e.g. 12"></label>
+  </div>
+</div>
+
+<div class="box" aria-live="polite">
+  <p id="headline"></p>
+  <p id="detail" class="muted"></p>
+  <div id="tablewrap"></div>
+  <p id="verdict" style="margin:12px 0 0"></p>
+</div>
+
+<div class="box">
+  <b>Paying early moves cash out of an earlier week.</b>
+  <p style="margin:6px 0 10px;font-size:16px">A discount is only worth taking if the bank balance can carry it. Lowpoint is a free 13-week cash flow forecast: put the bill in the earlier week and see whether any week falls below your safety buffer before you commit.</p>
+  <a class="btn" href="/lowpoint/">Open the free 13-week forecast</a>
+  <a class="btn ghost" href="/lowpoint/13-week-cash-flow-forecast-template/">Free Excel template and guide</a>
+  <a class="btn ghost" href="https://machinebout.gumroad.com/l/lowpoint-cash-flow-forecast" rel="noopener">Lowpoint Pro workbook, US$29</a>
+</div>
+
+<h2>The formula</h2>
+<p><b>Annualised rate = discount % &divide; (100 &minus; discount %) &times; 365 &divide; (net days &minus; discount days)</b></p>
+<p>For 2/10 net 30: 2 &divide; 98 &times; 365 &divide; 20 = <b>37.2% a year</b>. The reasoning: by paying on day 30 instead of day 10, the buyer keeps 98 for 20 more days and pays 2 for it. That is 2.04% for 20 days, and there are 18.25 periods of 20 days in a year. If the saving is reinvested each time, the compounded rate is higher still: (1 + 2 &divide; 98)<sup>18.25</sup> &minus; 1 = 44.6%.</p>
+<p>Some textbooks use a 360-day year, which gives 36.7% for the same terms. This calculator uses 365 days.</p>
+
+<h2>Common terms and their annual rate</h2>
+<table>
+<tr><th>Terms</th><th class="n">Annualised rate</th><th class="n">Compounded</th></tr>
+<tr><td>1/10 net 30</td><td class="n">18.4%</td><td class="n">20.1%</td></tr>
+<tr><td>2/10 net 30</td><td class="n">37.2%</td><td class="n">44.6%</td></tr>
+<tr><td>2/10 net 45</td><td class="n">21.3%</td><td class="n">23.5%</td></tr>
+<tr><td>2/10 net 60</td><td class="n">14.9%</td><td class="n">15.9%</td></tr>
+<tr><td>3/10 net 30</td><td class="n">56.4%</td><td class="n">74.3%</td></tr>
+<tr><td>1/15 net 45</td><td class="n">12.3%</td><td class="n">13.0%</td></tr>
+</table>
+
+<h2>If you are the buyer: should you take it?</h2>
+<p>Take the discount when the annualised rate is higher than what the money costs you, and the cash is really there. With 2/10 net 30 you earn 37% a year by paying 20 days early; if your overdraft costs 12%, borrowing to take the discount still leaves you ahead. Do not take it if paying early would push a payroll or tax week below your safety balance: a missed payroll costs more than any discount earns.</p>
+
+<h2>If you are the seller: should you offer it?</h2>
+<p>Offering 2/10 net 30 means paying 37% a year to get your money 20 days sooner. That is expensive finance, so offer it for a reason: a cash gap you can see coming, a customer who would otherwise pay late, or when the alternative (factoring, a short-term loan) costs more. A smaller discount or a longer gap between the two dates lowers the rate: 1/10 net 30 costs 18%, 2/10 net 60 costs 15%. Remember that some customers will take the discount and still pay late; decide in advance whether you will allow it.</p>
+
+<footer>Lowpoint is published by Machine Bout. Nothing you type leaves your browser. This page is a planning aid, not accounting, tax or legal advice. More free tools: <a href="/lowpoint/invoice-due-date-calculator/">invoice due date calculator</a> · <a href="/lowpoint/cash-runway-calculator/">cash runway calculator</a> · <a href="/lowpoint/payroll-cash-check/">can I make payroll? check</a></footer>
+</main>
+<script>
+(function(){
+"use strict";
+function num(v){ if (v === null || v === undefined) return NaN; var x = parseFloat(String(v).replace(/[,\s%]/g, "")); return isFinite(x) ? x : NaN; }
+// Returns null when the terms make no sense.
+function calc(s){
+  var d = num(s.disc), D = num(s.dday), N = num(s.net), A = num(s.amount), b = num(s.borrow);
+  if (!(d > 0 && d < 100) || !(D >= 0) || !(N > D)) return null;
+  var per = d / (100 - d), days = N - D;
+  var r = {periodRate: per, days: days, simple: per * 365 / days, compound: Math.pow(1 + per, 365 / days) - 1};
+  if (A > 0) { r.discount = A * d / 100; r.pay = A - r.discount; }
+  if (b >= 0) { r.borrowCost = (A > 0 ? r.pay : 100 - d) * (b / 100) * days / 365; r.better = r.simple > b / 100; }
+  return r;
+}
+window.__epd = calc;
+function pct(x){ return (x * 100).toFixed(1) + "%"; }
+function fmt(x){ return x.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+var ids = ["disc", "dday", "net", "amount", "borrow"];
+function render(){
+  var s = {}; ids.forEach(function(i){ s[i] = document.getElementById(i).value; });
+  var H = document.getElementById("headline"), D = document.getElementById("detail"), T = document.getElementById("tablewrap"), V = document.getElementById("verdict");
+  T.innerHTML = ""; V.textContent = ""; D.textContent = "";
+  var r = calc(s);
+  if (!r) { H.textContent = "Enter a discount above 0%, and a due date later than the discount date."; return; }
+  H.textContent = "Annualised rate: " + pct(r.simple) + " a year.";
+  D.textContent = "Paying " + r.days + " days earlier earns " + pct(r.periodRate) + " for those " + r.days + " days. Compounded over a year: " + pct(r.compound) + ".";
+  var t = "";
+  if (r.discount !== undefined) {
+    t += "<table><tr><th>On this invoice</th><th class='n'>Amount</th></tr><tr><td>Discount if paid early</td><td class='n'>" + fmt(r.discount) +
+         "</td></tr><tr><td>You pay on or before day " + num(s.dday) + "</td><td class='n'>" + fmt(r.pay) + "</td></tr>";
+    if (r.borrowCost !== undefined) t += "<tr><td>Interest if you borrow that amount for " + r.days + " days at " + num(s.borrow) + "%</td><td class='n'>" + fmt(r.borrowCost) + "</td></tr>";
+    T.innerHTML = t + "</table>";
+  }
+  if (r.better !== undefined) {
+    V.innerHTML = r.better
+      ? "<b>As the buyer: take the discount</b> if the cash is available. It earns " + pct(r.simple) + " a year against a borrowing cost of " + num(s.borrow) + "%."
+      : "<b>As the buyer: the discount is not worth borrowing for.</b> It earns " + pct(r.simple) + " a year, and your money costs " + num(s.borrow) + "%.";
+  }
+}
+ids.forEach(function(i){ document.getElementById(i).addEventListener("input", render); });
+render();
+})();
+</script>
+</body>
+</html>
