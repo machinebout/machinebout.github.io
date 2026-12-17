@@ -3,5 +3,6 @@
 Source of https://machinebout.github.io
 
 - [CLAUDE.md Generator](https://machinebout.github.io/claude-md-generator/): pick your stack, tick the rules, copy a clean `CLAUDE.md` or `AGENTS.md`. One static HTML file, no dependencies, no tracking, nothing leaves your browser.
+- [Claude Code Permissions Builder](https://machinebout.github.io/claude-code-permissions/): build the `allow`, `ask` and `deny` rules of a Claude Code `settings.json`, with a checker for rules that silently do nothing (`Write(path)`, single-slash absolute paths, `mcp__*` in allow, and more). One static HTML file.
 
 MIT licence. Not affiliated with or endorsed by Anthropic.
