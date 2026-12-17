@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice Due Date Calculator: net 30, net 60, end of month terms | Lowpoint</title>
+<meta name="description" content="Free invoice due date calculator. Pick the invoice date and the payment terms (net 7, 14, 30, 45, 60, 90 or end of month) and see the exact due date, the weekday, how many days are left or overdue, and which week to put it in your cash flow forecast.">
+<link rel="canonical" href="https://machinebout.github.io/lowpoint/invoice-due-date-calculator/">
+<meta property="og:title" content="Invoice Due Date Calculator (net 30, net 60, end of month)">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://machinebout.github.io/lowpoint/invoice-due-date-calculator/">
+<style>
+body{margin:0;background:#f6f7f5;color:#17231f;font:17px/1.65 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+main{max-width:820px;margin:0 auto;padding:30px 20px 50px}
+.brand{font-weight:800;letter-spacing:.02em;color:#0f766e;font-size:15px;text-transform:uppercase;text-decoration:none}
+h1{font-size:34px;line-height:1.18;margin:8px 0 12px}
+h2{font-size:23px;margin:34px 0 8px}
+p,li{color:#28362f}
+.lead{font-size:19px;color:#44534d}
+.box{background:#fff;border:1px solid #0f766e;border-radius:12px;padding:18px;margin:22px 0}
+.btn{display:inline-block;background:#0f766e;color:#fff;border-radius:8px;padding:10px 17px;font-weight:700;text-decoration:none;margin:6px 8px 0 0}
+.btn.ghost{background:transparent;color:#0f766e;border:1px solid #0f766e}
+table{border-collapse:collapse;width:100%;font-size:15.5px;background:#fff}
+td,th{border:1px solid #d9ddd8;padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#e6f4f1}
+a{color:#0f766e}
+footer{color:#5d6b66;font-size:13px;margin-top:40px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}h1{font-size:28px}}
+label{display:block;font-weight:600;font-size:15px}
+label small{display:block;font-weight:400;color:#5d6b66;font-size:13px;line-height:1.35}
+input[type=date],input[type=text],select{width:100%;box-sizing:border-box;font:inherit;padding:9px 10px;border:1px solid #b9c2bd;border-radius:8px;margin-top:4px;background:#fffdf2}
+label.chk{font-weight:400;display:flex;gap:8px;align-items:flex-start;margin-top:6px}
+#headline{font-size:25px;font-weight:800;line-height:1.25;margin:0 0 6px;color:#0f766e}
+#headline.bad{color:#b42318}
+.muted{color:#5d6b66;font-size:14.5px}
+</style>
+</head>
+<body>
+<main>
+<a class="brand" href="/lowpoint/">Lowpoint</a>
+<h1>Invoice Due Date Calculator</h1>
+<p class="lead">Pick the invoice date and the payment terms. The calculator gives the exact due date, tells you how many days are left or how late the invoice is, and shows which week it belongs to in a cash flow forecast.</p>
+
+<div class="box">
+  <div class="grid">
+    <label>Invoice date
+      <input id="date" type="date"></label>
+    <label>Payment terms
+      <select id="terms">
+        <option value="0">Due on receipt</option><option value="7">Net 7</option><option value="10">Net 10</option><option value="14">Net 14</option><option value="15">Net 15</option>
+        <option value="30" selected>Net 30</option><option value="45">Net 45</option><option value="60">Net 60</option><option value="90">Net 90</option><option value="120">Net 120</option><option value="c">Other number of days</option>
+      </select></label>
+    <label id="customwrap" style="display:none">Number of days
+      <input id="custom" type="text" inputmode="numeric" placeholder="e.g. 21"></label>
+    <div>
+      <label class="chk"><input id="eom" type="checkbox"> <span>Count from the end of the invoice month ("30 days end of month")</span></label>
+      <label class="chk"><input id="weekend" type="checkbox"> <span>If the due date is a Saturday or Sunday, move it to Monday</span></label>
+    </div>
+  </div>
+</div>
+
+<div class="box" aria-live="polite">
+  <p id="headline"></p>
+  <p id="detail" class="muted"></p>
+</div>
+
+<div class="box">
+  <b>The due date is not the day you get paid.</b>
+  <p style="margin:6px 0 10px;font-size:16px">In a cash flow forecast, an invoice goes in the week the customer will really pay, which for many customers is one to three weeks after the due date. Lowpoint is a free 13-week forecast that places every invoice and bill in its week and shows the week your bank balance is lowest.</p>
+  <a class="btn" href="/lowpoint/">Open the free 13-week forecast</a>
+  <a class="btn ghost" href="/lowpoint/13-week-cash-flow-forecast-template/">Free Excel template and guide</a>
+  <a class="btn ghost" href="https://machinebout.gumroad.com/l/lowpoint-cash-flow-forecast" rel="noopener">Lowpoint Pro workbook, US$29</a>
+</div>
+
+<h2>What the common payment terms mean</h2>
+<table>
+<tr><th>Terms</th><th>Meaning</th></tr>
+<tr><td>Due on receipt</td><td>Payable as soon as the invoice arrives.</td></tr>
+<tr><td>Net 7, Net 14, Net 30, Net 60, Net 90</td><td>The full amount is due that many calendar days after the invoice date. Net 30 on an invoice dated 3 March is due on 2 April.</td></tr>
+<tr><td>30 days end of month (30 EOM)</td><td>Thirty days counted from the last day of the month in which the invoice is dated. An invoice dated 3 March is due on 30 April.</td></tr>
+<tr><td>2/10 net 30</td><td>Net 30, with 2% off if paid within 10 days. See the <a href="/lowpoint/early-payment-discount-calculator/">early payment discount calculator</a> for what that is worth.</td></tr>
+</table>
+<p>Days are calendar days, counted from the day after the invoice date. Some contracts count from the delivery date or the date the invoice is received instead, and some move a weekend due date to the next working day; the wording of your contract or invoice decides.</p>
+
+<h2>Three habits that get invoices paid on the due date</h2>
+<ol>
+<li><b>Print the date, not only the terms.</b> "Due 2 April" gets paid sooner than "Net 30", because nobody has to count.</li>
+<li><b>Invoice on the day the work is done.</b> Every day between finishing the work and sending the invoice is a day added to the terms, for free.</li>
+<li><b>Send a reminder a few days before the due date,</b> and call on the first day it is late. Most late payment is an invoice sitting in someone's approval queue, not a refusal to pay.</li>
+</ol>
+
+<footer>Lowpoint is published by Machine Bout. Nothing you type leaves your browser. This page is a planning aid, not accounting or legal advice. More free tools: <a href="/lowpoint/early-payment-discount-calculator/">early payment discount calculator</a> · <a href="/lowpoint/cash-runway-calculator/">cash runway calculator</a> · <a href="/lowpoint/payroll-cash-check/">can I make payroll? check</a></footer>
+</main>
+<script>
+(function(){
+"use strict";
+var DAY = 86400000;
+function parse(s){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); if (!m) return null; var t = Date.UTC(+m[1], +m[2] - 1, +m[3]); var d = new Date(t); return d.getUTCDate() === +m[3] ? t : null; }
+function iso(t){ return new Date(t).toISOString().slice(0, 10); }
+// s = {date:'yyyy-mm-dd', days:number, eom:boolean, weekend:boolean} -> {due:'yyyy-mm-dd', dow:0..6 (0 = Sunday), weekStart:'yyyy-mm-dd' (Monday)}
+function due(s){
+  var t = parse(s.date), n = Math.round(Number(s.days));
+  if (t === null || !(n >= 0) || n > 3650) return null;
+  if (s.eom) { var d = new Date(t); t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0); }
+  t += n * DAY;
+  var dow = new Date(t).getUTCDay();
+  if (s.weekend) { if (dow === 6) t += 2 * DAY; else if (dow === 0) t += DAY; dow = new Date(t).getUTCDay(); }
+  return {due: iso(t), dow: dow, weekStart: iso(t - ((dow + 6) % 7) * DAY)};
+}
+window.__due = due;
+function long(isoStr){ return new Date(parse(isoStr)).toLocaleDateString("en-GB", {weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC"}); }
+function todayIso(){ var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+var $ = function(i){ return document.getElementById(i); };
+function render(){
+  var sel = $("terms").value;
+  $("customwrap").style.display = sel === "c" ? "" : "none";
+  var H = $("headline"), D = $("detail"); H.className = ""; D.textContent = "";
+  var r = due({date: $("date").value, days: sel === "c" ? ($("custom").value === "" ? NaN : $("custom").value) : sel, eom: $("eom").checked, weekend: $("weekend").checked});
+  if (!r) { H.textContent = "Pick an invoice date and the terms."; return; }
+  var diff = Math.round((parse(r.due) - parse(todayIso())) / DAY);
+  H.textContent = "Due on " + long(r.due) + ".";
+  var when = diff > 1 ? "That is in " + diff + " days." : diff === 1 ? "That is tomorrow." : diff === 0 ? "That is today." : diff === -1 ? "It is 1 day overdue." : "It is " + (-diff) + " days overdue.";
+  if (diff < 0) H.className = "bad";
+  D.textContent = when + " In a weekly cash flow forecast it belongs to the week starting " + long(r.weekStart) + ", or later if this customer usually pays late.";
+}
+$("date").value = todayIso();
+["date", "terms", "custom", "eom", "weekend"].forEach(function(i){ $(i).addEventListener("input", render); $(i).addEventListener("change", render); });
+render();
+})();
+</script>
+</body>
+</html>
