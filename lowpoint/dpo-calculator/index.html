@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DPO Calculator (Days Payable Outstanding / Creditor Days) and the cash it holds | Lowpoint</title>
+<meta name="description" content="Free DPO calculator. Enter what you owe suppliers and your cost of sales for a period to see your days payable outstanding (creditor days), how much cash each day of DPO keeps in your bank, and what paying a few days later or sooner would change.">
+<link rel="canonical" href="https://machinebout.github.io/lowpoint/dpo-calculator/">
+<meta property="og:title" content="DPO Calculator: days payable outstanding and the cash it holds">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://machinebout.github.io/lowpoint/dpo-calculator/">
+<style>
+body{margin:0;background:#f6f7f5;color:#17231f;font:17px/1.65 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+main{max-width:820px;margin:0 auto;padding:30px 20px 50px}
+.brand{font-weight:800;letter-spacing:.02em;color:#0f766e;font-size:15px;text-transform:uppercase;text-decoration:none}
+h1{font-size:34px;line-height:1.18;margin:8px 0 12px}
+h2{font-size:23px;margin:34px 0 8px}
+p,li{color:#28362f}
+.lead{font-size:19px;color:#44534d}
+.box{background:#fff;border:1px solid #0f766e;border-radius:12px;padding:18px;margin:22px 0}
+.btn{display:inline-block;background:#0f766e;color:#fff;border-radius:8px;padding:10px 17px;font-weight:700;text-decoration:none;margin:6px 8px 0 0}
+.btn.ghost{background:transparent;color:#0f766e;border:1px solid #0f766e}
+table{border-collapse:collapse;width:100%;font-size:15.5px;background:#fff}
+td,th{border:1px solid #d9ddd8;padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#e6f4f1}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+a{color:#0f766e}
+footer{color:#5d6b66;font-size:13px;margin-top:40px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}h1{font-size:28px}}
+label{display:block;font-weight:600;font-size:15px}
+label small{display:block;font-weight:400;color:#5d6b66;font-size:13px;line-height:1.35}
+input,select{width:100%;box-sizing:border-box;font:inherit;padding:9px 10px;border:1px solid #b9c2bd;border-radius:8px;margin-top:4px;background:#fffdf2}
+#headline{font-size:25px;font-weight:800;line-height:1.25;margin:0 0 6px;color:#0f766e}
+.muted{color:#5d6b66;font-size:14.5px}
+</style>
+</head>
+<body>
+<main>
+<a class="brand" href="/lowpoint/">Lowpoint</a>
+<h1>DPO Calculator: days payable outstanding</h1>
+<p class="lead">DPO, also called creditor days, is the average number of days you take to pay your suppliers. Every one of those days is cash that stays in your bank account a little longer. This calculator works out your DPO and puts a money figure on each day.</p>
+
+<div class="box">
+  <div class="grid">
+    <label>What you owe suppliers now
+      <small>Accounts payable: the total of your unpaid supplier bills.</small>
+      <input id="ap" inputmode="decimal" placeholder="e.g. 120,000"></label>
+    <label>Cost of sales in the period
+      <small>Cost of goods sold, or your purchases from suppliers if you track those.</small>
+      <input id="cogs" inputmode="decimal" placeholder="e.g. 540,000"></label>
+    <label>Length of the period
+      <select id="days"><option value="30">A month (30 days)</option><option value="90" selected>A quarter (90 days)</option><option value="365">A year (365 days)</option></select></label>
+    <label>Target DPO, days (optional)
+      <small>For example the payment terms your suppliers give you.</small>
+      <input id="target" inputmode="decimal" placeholder="e.g. 30"></label>
+  </div>
+  <p style="margin:14px 0 0"><a class="btn" href="#" id="sample">Fill in a sample business</a></p>
+</div>
+
+<div class="box" aria-live="polite">
+  <p id="headline">Enter your numbers above.</p>
+  <p id="detail" class="muted"></p>
+  <div id="tablewrap"></div>
+</div>
+
+<div class="box">
+  <b>DPO is an average. Your bank balance depends on which bills fall due in which week.</b>
+  <p style="margin:6px 0 10px;font-size:16px">Lowpoint is a free 13-week cash flow forecast: list each bill with the date you plan to pay it, and see week by week what moving a payment does to your bank balance.</p>
+  <a class="btn" href="/lowpoint/">Open the free 13-week forecast</a>
+  <a class="btn ghost" href="/lowpoint/13-week-cash-flow-forecast-template/">Free Excel template and guide</a>
+  <a class="btn ghost" href="https://machinebout.gumroad.com/l/lowpoint-cash-flow-forecast" rel="noopener">Lowpoint Pro, US$29</a>
+</div>
+
+<h2>The DPO formula</h2>
+<p><b>DPO = accounts payable &divide; cost of sales in the period &times; number of days in the period</b></p>
+<p>A business that owes suppliers 120,000 and had a cost of sales of 540,000 in the last quarter has a DPO of 120,000 &divide; 540,000 &times; 90 = <b>20 days</b>. It buys 6,000 a day, so each day of DPO keeps 6,000 in its bank. If its suppliers allow 30 days and it paid on day 30 instead of day 20, it would hold 10 &times; 6,000 = 60,000 more cash, once, without borrowing anything.</p>
+
+<h2>Is a higher DPO better?</h2>
+<p>Only up to the terms you agreed. Using the full credit period a supplier gives you is free finance, and paying early without a reason gives it away. Paying <b>later than the terms</b> is a different thing: it can cost late fees, lost discounts, stricter terms on the next order and a supplier who serves other customers first. A DPO that climbs while sales are flat usually means a business is short of cash, and lenders read it that way.</p>
+
+<h2>When paying early is worth it</h2>
+<p>If a supplier offers a discount for early payment, compare the discount with what the cash is worth to you. "2/10 net 30" means 2% off for paying 20 days sooner, which is a very high annual rate of return on that money. The <a href="/lowpoint/early-payment-discount-calculator/">early payment discount calculator</a> works it out. If you have the cash, taking that discount usually beats holding the money; if paying early would leave you short for payroll, it does not.</p>
+
+<h2>DPO next to DSO</h2>
+<p>DPO is one of the three numbers in the cash conversion cycle. <a href="/lowpoint/dso-calculator/">DSO</a> is how long customers take to pay you, DIO is how long stock sits before it is sold, and DPO is how long you take to pay. The <a href="/lowpoint/cash-conversion-cycle-calculator/">cash conversion cycle calculator</a> puts the three together: days in stock plus days to get paid, minus days you take to pay.</p>
+
+<footer>Lowpoint is published by Machine Bout. Nothing you type leaves your browser. This page is a planning aid, not accounting, tax or legal advice. More free tools: <a href="/lowpoint/cash-runway-calculator/">cash runway calculator</a> · <a href="/lowpoint/days-cash-on-hand-calculator/">days cash on hand calculator</a> · <a href="/lowpoint/invoice-due-date-calculator/">invoice due date calculator</a></footer>
+</main>
+<script>
+(function(){
+"use strict";
+function num(v){ if (v === null || v === undefined) return NaN; var x = parseFloat(String(v).replace(/[,\s]/g, "")); return isFinite(x) ? x : NaN; }
+function calc(s){
+  var ap = num(s.ap), cogs = num(s.cogs), days = num(s.days), t = num(s.target);
+  if (!(ap >= 0) || !(cogs > 0) || !(days > 0)) return null;
+  var r = {daily: cogs / days, dpo: ap / cogs * days};
+  if (t >= 0) { r.target = t; r.kept = (t - r.dpo) * r.daily; }
+  return r;
+}
+window.__dpo = calc;
+function fmt(x){ return (x < 0 ? "-" : "") + Math.abs(Math.round(x)).toLocaleString("en-US"); }
+var ids = ["ap", "cogs", "days", "target"], $ = function(i){ return document.getElementById(i); };
+function render(){
+  var s = {}; ids.forEach(function(i){ s[i] = $(i).value; });
+  var r = calc(s), H = $("headline"), D = $("detail"), T = $("tablewrap"); T.innerHTML = ""; D.textContent = "";
+  if (!r) { H.textContent = "Enter what you owe suppliers and your cost of sales."; return; }
+  H.textContent = "DPO: " + r.dpo.toFixed(1) + " days.";
+  D.textContent = "You buy about " + fmt(r.daily) + " a day, so each day of DPO keeps " + fmt(r.daily) + " of cash in your bank.";
+  var t = "<table><tr><th>If you paid suppliers</th><th class='n'>Effect on your cash</th></tr>";
+  [5, 10, 15].forEach(function(n){ t += "<tr><td>" + n + " days later (DPO " + (r.dpo + n).toFixed(1) + ")</td><td class='n'>" + fmt(n * r.daily) + " more</td></tr>"; });
+  if (r.dpo - 5 >= 0) t += "<tr><td>5 days sooner (DPO " + (r.dpo - 5).toFixed(1) + ")</td><td class='n'>" + fmt(5 * r.daily) + " less</td></tr>";
+  if (r.kept !== undefined) t += "<tr><td><b>At your target of " + r.target + " days</b></td><td class='n'><b>" + (r.kept >= 0 ? fmt(r.kept) + " more" : fmt(-r.kept) + " less") + "</b></td></tr>";
+  T.innerHTML = t + "</table>";
+}
+ids.forEach(function(i){ $(i).addEventListener("input", render); $(i).addEventListener("change", render); });
+$("sample").addEventListener("click", function(e){ e.preventDefault(); $("ap").value = "120,000"; $("cogs").value = "540,000"; $("days").value = "90"; $("target").value = "30"; render(); });
+})();
+</script>
+</body>
+</html>
