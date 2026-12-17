@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cash Runway Calculator: how many months of cash does your business have? | Lowpoint</title>
+<meta name="description" content="Free cash runway calculator for small businesses. Enter your bank balance, monthly cash in and monthly cash out, and see how many months and weeks of cash you have, the date it runs out, and what a cost cut or a sales increase would change. Runs in your browser, no sign-up.">
+<link rel="canonical" href="https://machinebout.github.io/lowpoint/cash-runway-calculator/">
+<meta property="og:title" content="Cash Runway Calculator for small businesses">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://machinebout.github.io/lowpoint/cash-runway-calculator/">
+<style>
+body{margin:0;background:#f6f7f5;color:#17231f;font:17px/1.65 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+main{max-width:820px;margin:0 auto;padding:30px 20px 50px}
+.brand{font-weight:800;letter-spacing:.02em;color:#0f766e;font-size:15px;text-transform:uppercase;text-decoration:none}
+h1{font-size:34px;line-height:1.18;margin:8px 0 12px}
+h2{font-size:23px;margin:34px 0 8px}
+p,li{color:#28362f}
+.lead{font-size:19px;color:#44534d}
+.box{background:#fff;border:1px solid #0f766e;border-radius:12px;padding:18px;margin:22px 0}
+.btn{display:inline-block;background:#0f766e;color:#fff;border-radius:8px;padding:10px 17px;font-weight:700;text-decoration:none;margin:6px 8px 0 0}
+.btn.ghost{background:transparent;color:#0f766e;border:1px solid #0f766e}
+table{border-collapse:collapse;width:100%;font-size:15.5px;background:#fff}
+td,th{border:1px solid #d9ddd8;padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#e6f4f1}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+a{color:#0f766e}
+footer{color:#5d6b66;font-size:13px;margin-top:40px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}h1{font-size:28px}}
+label{display:block;font-weight:600;font-size:15px}
+label small{display:block;font-weight:400;color:#5d6b66;font-size:13px;line-height:1.35}
+input{width:100%;box-sizing:border-box;font:inherit;padding:9px 10px;border:1px solid #b9c2bd;border-radius:8px;margin-top:4px;background:#fffdf2}
+#headline{font-size:26px;font-weight:800;line-height:1.25;margin:0 0 6px}
+#headline.bad{color:#b42318}#headline.ok{color:#0f766e}
+.low{background:#fdecea}
+.muted{color:#5d6b66;font-size:14.5px}
+</style>
+</head>
+<body>
+<main>
+<a class="brand" href="/lowpoint/">Lowpoint</a>
+<h1>Cash Runway Calculator</h1>
+<p class="lead">Cash runway is how long your business can keep paying its bills with the money it has and the money it expects. Enter three numbers and see the answer in months, in weeks and as a date.</p>
+
+<div class="box">
+  <div class="grid">
+    <label>Cash in the bank today
+      <small>All business accounts added together.</small>
+      <input id="cash" inputmode="decimal" placeholder="e.g. 120,000"></label>
+    <label>Cash coming in per month
+      <small>What customers actually pay you in a normal month.</small>
+      <input id="inc" inputmode="decimal" placeholder="e.g. 60,000"></label>
+    <label>Cash going out per month
+      <small>Payroll, rent, suppliers, tax, loan repayments, everything.</small>
+      <input id="out" inputmode="decimal" placeholder="e.g. 75,000"></label>
+    <label>Minimum balance you want to keep (optional)
+      <small>Runway is counted down to this balance, not to zero.</small>
+      <input id="buffer" inputmode="decimal" placeholder="0"></label>
+    <label>Monthly growth of cash coming in, % (optional)
+      <small>Use a negative number if sales are falling.</small>
+      <input id="growth" inputmode="decimal" placeholder="0"></label>
+    <label>One large one-off payment (optional)
+      <small>Amount, and in which month from now (1 = this month).</small>
+      <span style="display:flex;gap:8px"><input id="oneoff" inputmode="decimal" placeholder="amount"><input id="oneoffm" inputmode="numeric" placeholder="month" style="max-width:110px"></span></label>
+  </div>
+  <p style="margin:14px 0 0"><a class="btn" href="#" id="sample">Fill in a sample business</a><a class="btn ghost" href="#" id="clear">Clear</a></p>
+</div>
+
+<div class="box" id="result" aria-live="polite">
+  <p id="headline">Enter your numbers above.</p>
+  <p id="detail" class="muted"></p>
+  <div id="levers"></div>
+  <div id="tablewrap"></div>
+</div>
+
+<div class="box">
+  <b>A monthly average hides the week that hurts.</b>
+  <p style="margin:6px 0 10px;font-size:16px">Runway in months is a good first number. But payroll, rent and tax land on fixed days, and customers pay late, so a business with six months of runway can still be short in week three. Lowpoint is a free 13-week forecast that shows the balance week by week and names the week you run short.</p>
+  <a class="btn" href="/lowpoint/">Open the free 13-week forecast</a>
+  <a class="btn ghost" href="/lowpoint/13-week-cash-flow-forecast-template/">Free Excel template and guide</a>
+  <a class="btn ghost" href="https://machinebout.gumroad.com/l/lowpoint-cash-flow-forecast" rel="noopener">Lowpoint Pro workbook, US$29</a>
+</div>
+
+<h2>How cash runway is calculated</h2>
+<p>The basic formula is:</p>
+<p><b>Runway in months = cash in the bank &divide; net monthly burn</b>, where <b>net monthly burn = cash going out per month &minus; cash coming in per month</b>.</p>
+<p>A business with 120,000 in the bank that brings in 60,000 a month and pays out 75,000 a month burns 15,000 a month, so it has 120,000 &divide; 15,000 = 8 months of runway. If more comes in than goes out, there is no burn and the cash does not run out at these numbers.</p>
+<p>This calculator does the same sum month by month instead of in one division, so that it can also handle income that grows or shrinks, one large payment in a known month, and a minimum balance you do not want to go below. In the month the balance crosses the line, it assumes cash leaves evenly through the month.</p>
+
+<h2>What is a healthy cash runway?</h2>
+<ul>
+<li><b>Under 3 months:</b> act now. The options that take time (a bank facility, new investment, a sale of stock or equipment) may already be out of reach, so the fast levers come first: collect overdue invoices, agree later dates with suppliers, pause spending that can wait.</li>
+<li><b>3 to 6 months:</b> enough time to fix the cause, if you start this month. Most funding takes two to four months from the first conversation to money in the bank.</li>
+<li><b>6 to 12 months:</b> comfortable for an established small business. Check it again every month.</li>
+<li><b>Over 12 months:</b> strong. Some of that cash may be better used elsewhere.</li>
+</ul>
+<p>These are common rules of thumb, not standards. A business with steady, contracted income can run safely on less than a business with a few large and unpredictable customers.</p>
+
+<h2>Four ways to extend your runway</h2>
+<ol>
+<li><b>Get paid sooner.</b> Chase the largest overdue invoice first. Invoice on the day the work is done. Ask for deposits on new work.</li>
+<li><b>Pay later, by agreement.</b> Ask a supplier for a later date before the bill is due. It costs nothing and most say yes once.</li>
+<li><b>Cut what does not earn.</b> List every repeating payment and question each one. The table above shows how much each 10% of cost is worth in months.</li>
+<li><b>Add cash before you need it.</b> An overdraft or credit line agreed while the numbers look fine is cheaper and far more likely than one requested in the month you are short.</li>
+</ol>
+
+<h2>Runway is not the same as profit</h2>
+<p>A profitable business can run out of cash: profit counts an invoice on the day it is sent, the bank counts it on the day it is paid. Growth makes this worse, because stock, staff and suppliers are paid before the new customers pay you. That is why the numbers to enter here are cash amounts from the bank statement, not sales and expenses from the profit and loss report.</p>
+
+<footer>Lowpoint is published by Machine Bout. Nothing you type leaves your browser. This page is a planning aid, not accounting, tax or legal advice. More: <a href="/lowpoint/">13-week cash flow forecast app</a> · <a href="/lowpoint/13-week-cash-flow-forecast-template/">template and guide</a> · <a href="/lowpoint/payroll-cash-check/">can I make payroll? check</a></footer>
+</main>
+<script>
+(function(){
+"use strict";
+var MAXM = 120;
+function num(v){ if (v === null || v === undefined) return 0; var x = parseFloat(String(v).replace(/[,\s]/g, "")); return isFinite(x) ? x : 0; }
+// Returns {burn, runs, months, balances[], crossMonth}. months = time until the balance reaches the buffer.
+function runway(s){
+  var cash = num(s.cash), inc = Math.max(0, num(s.inc)), out = Math.max(0, num(s.out)), buffer = num(s.buffer);
+  var g = num(s.growth) / 100, oneoff = Math.max(0, num(s.oneoff)), om = Math.round(num(s.oneoffm));
+  var res = {burn: out - inc, runs: false, months: null, balances: [], crossMonth: null, start: cash, buffer: buffer};
+  if (cash <= buffer) { res.runs = true; res.months = 0; res.crossMonth = 0; return res; }
+  var bal = cash;
+  for (var m = 1; m <= MAXM; m++) {
+    var net = inc * Math.pow(1 + g, m - 1) - out - (m === om ? oneoff : 0);
+    var next = bal + net;
+    res.balances.push(next);
+    if (next <= buffer && !res.runs) {
+      res.runs = true; res.crossMonth = m;
+      res.months = (m - 1) + (bal - buffer) / (bal - next);
+      break;
+    }
+    bal = next;
+  }
+  return res;
+}
+window.__runway = runway;
+function fmt(x){ return Math.round(x).toLocaleString("en-US"); }
+function monthsText(m){
+  var weeks = m * 52 / 12;
+  var a = m >= 10 ? Math.round(m) : Math.round(m * 10) / 10;
+  return a + (a === 1 ? " month" : " months") + " (about " + Math.round(weeks) + " weeks)";
+}
+function dateAfter(m){
+  var d = new Date(); d = new Date(d.getTime() + m * 30.4375 * 86400000);
+  return d.toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"});
+}
+var ids = ["cash", "inc", "out", "buffer", "growth", "oneoff", "oneoffm"];
+function state(){ var s = {}; ids.forEach(function(i){ s[i] = document.getElementById(i).value; }); return s; }
+function render(){
+  var s = state(), H = document.getElementById("headline"), D = document.getElementById("detail"),
+      L = document.getElementById("levers"), T = document.getElementById("tablewrap");
+  L.innerHTML = ""; T.innerHTML = ""; D.textContent = ""; H.className = "";
+  if (!num(s.cash) && !num(s.inc) && !num(s.out)) { H.textContent = "Enter your numbers above."; return; }
+  var r = runway(s), line = num(s.buffer) ? "your minimum balance of " + fmt(num(s.buffer)) : "zero";
+  if (r.runs && r.months === 0) {
+    H.className = "bad"; H.textContent = "You are already at or below " + line + ".";
+  } else if (r.runs) {
+    H.className = r.months < 6 ? "bad" : "ok";
+    H.textContent = "Runway: " + monthsText(r.months) + ".";
+    D.textContent = "At these numbers the balance reaches " + line + " around " + dateAfter(r.months) + ". Net burn in the first month: " + fmt(-(r.balances[0] - r.start)) + ".";
+  } else {
+    H.className = "ok";
+    H.textContent = r.burn <= 0 ? "No burn: more cash comes in than goes out." : "The cash does not run out within 10 years at these numbers.";
+    D.textContent = "After 12 months the balance would be about " + fmt(r.balances[11]) + ".";
+  }
+  // levers
+  var rows = [["Cut cash going out by 10%", {out: num(s.out) * 0.9}], ["Cut cash going out by 20%", {out: num(s.out) * 0.8}],
+              ["Raise cash coming in by 10%", {inc: num(s.inc) * 1.1}], ["Raise cash coming in by 20%", {inc: num(s.inc) * 1.2}]];
+  var h = "<h2 style='margin-top:18px'>What would change it</h2><table><tr><th>If you</th><th class='n'>Runway becomes</th></tr>";
+  rows.forEach(function(row){
+    var s2 = {}; ids.forEach(function(i){ s2[i] = s[i]; }); for (var k in row[1]) s2[k] = row[1][k];
+    var r2 = runway(s2);
+    h += "<tr><td>" + row[0] + "</td><td class='n'>" + (r2.runs ? monthsText(r2.months) : "does not run out") + "</td></tr>";
+  });
+  L.innerHTML = h + "</table>";
+  // table, first 24 months
+  var t = "<h2 style='margin-top:18px'>Month by month</h2><table><tr><th>Month</th><th class='n'>Balance at month end</th></tr>";
+  r.balances.slice(0, 24).forEach(function(b, i){
+    t += "<tr" + (b <= r.buffer ? " class='low'" : "") + "><td>" + (i + 1) + "</td><td class='n'>" + fmt(b) + "</td></tr>";
+  });
+  if (r.balances.length) T.innerHTML = t + "</table>";
+}
+ids.forEach(function(i){ document.getElementById(i).addEventListener("input", render); });
+document.getElementById("sample").addEventListener("click", function(e){
+  e.preventDefault();
+  var v = {cash: "120,000", inc: "60,000", out: "75,000", buffer: "", growth: "", oneoff: "", oneoffm: ""};
+  ids.forEach(function(i){ document.getElementById(i).value = v[i]; }); render();
+});
+document.getElementById("clear").addEventListener("click", function(e){
+  e.preventDefault(); ids.forEach(function(i){ document.getElementById(i).value = ""; }); render();
+});
+})();
+</script>
+</body>
+</html>
