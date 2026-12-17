@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can I Make Payroll? Free payroll cash check for small businesses | Lowpoint</title>
+<meta name="description" content="A free two-minute check for small business owners: will there be enough cash in the bank on payroll day? Enter today's balance, the payroll amount, what customers should pay before then and the bills due first. See the best case, the worst case and how much has to arrive. No sign-up.">
+<link rel="canonical" href="https://machinebout.github.io/lowpoint/payroll-cash-check/">
+<meta property="og:title" content="Can I make payroll? A free two-minute cash check">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://machinebout.github.io/lowpoint/payroll-cash-check/">
+<style>
+body{margin:0;background:#f6f7f5;color:#17231f;font:17px/1.65 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+main{max-width:820px;margin:0 auto;padding:30px 20px 50px}
+.brand{font-weight:800;letter-spacing:.02em;color:#0f766e;font-size:15px;text-transform:uppercase;text-decoration:none}
+h1{font-size:34px;line-height:1.18;margin:8px 0 12px}
+h2{font-size:23px;margin:34px 0 8px}
+p,li{color:#28362f}
+.lead{font-size:19px;color:#44534d}
+.box{background:#fff;border:1px solid #0f766e;border-radius:12px;padding:18px;margin:22px 0}
+.btn{display:inline-block;background:#0f766e;color:#fff;border-radius:8px;padding:10px 17px;font-weight:700;text-decoration:none;margin:6px 8px 0 0}
+.btn.ghost{background:transparent;color:#0f766e;border:1px solid #0f766e}
+table{border-collapse:collapse;width:100%;font-size:15.5px;background:#fff}
+td,th{border:1px solid #d9ddd8;padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#e6f4f1}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.neg{color:#b42318;font-weight:700}
+a{color:#0f766e}
+footer{color:#5d6b66;font-size:13px;margin-top:40px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}h1{font-size:28px}}
+label{display:block;font-weight:600;font-size:15px}
+label small{display:block;font-weight:400;color:#5d6b66;font-size:13px;line-height:1.35}
+input,select{width:100%;box-sizing:border-box;font:inherit;padding:9px 10px;border:1px solid #b9c2bd;border-radius:8px;margin-top:4px;background:#fffdf2}
+#headline{font-size:25px;font-weight:800;line-height:1.25;margin:0 0 6px}
+#headline.bad{color:#b42318}#headline.ok{color:#0f766e}#headline.warn{color:#a15c07}
+.muted{color:#5d6b66;font-size:14.5px}
+</style>
+</head>
+<body>
+<main>
+<a class="brand" href="/lowpoint/">Lowpoint</a>
+<h1>Can I make payroll?</h1>
+<p class="lead">A two-minute check for the question that keeps owners awake: will there be enough money in the bank on payroll day? Enter what you have, what should arrive and what has to be paid first.</p>
+
+<div class="box">
+  <div class="grid">
+    <label>Cash in the bank today
+      <small>All business accounts added together.</small>
+      <input id="cash" inputmode="decimal" placeholder="e.g. 38,000"></label>
+    <label>Payroll to be paid
+      <small>Net wages plus any payroll tax or contributions paid the same day.</small>
+      <input id="payroll" inputmode="decimal" placeholder="e.g. 52,000"></label>
+    <label>Customer payments due before payroll day
+      <small>Invoices you expect to be paid before then, added together.</small>
+      <input id="receipts" inputmode="decimal" placeholder="e.g. 45,000"></label>
+    <label>How sure are you they arrive in time?
+      <small>Be honest: think of how these customers paid last time.</small>
+      <select id="chance"><option value="100">Certain (100%)</option><option value="75" selected>Likely (75%)</option><option value="50">Fifty-fifty (50%)</option><option value="25">Unlikely (25%)</option></select></label>
+    <label>Other cash coming in before payroll day (optional)
+      <small>Cash and card sales, refunds due to you, money the owners put in.</small>
+      <input id="other" inputmode="decimal" placeholder="0"></label>
+    <label>Bills that must be paid before payroll day (optional)
+      <small>Rent, suppliers, tax, loan repayments falling due first.</small>
+      <input id="bills" inputmode="decimal" placeholder="0"></label>
+    <label>Balance you want left after payroll (optional)
+      <small>A small cushion so the account is not at zero.</small>
+      <input id="buffer" inputmode="decimal" placeholder="0"></label>
+  </div>
+  <p style="margin:14px 0 0"><a class="btn" href="#" id="sample">Fill in a sample business</a><a class="btn ghost" href="#" id="clear">Clear</a></p>
+</div>
+
+<div class="box" id="result" aria-live="polite">
+  <p id="headline">Enter your numbers above.</p>
+  <p id="detail" class="muted"></p>
+  <div id="tablewrap"></div>
+</div>
+
+<div class="box">
+  <b>This checks one payroll. The next one comes in two or four weeks.</b>
+  <p style="margin:6px 0 10px;font-size:16px">Lowpoint is a free 13-week forecast: enter invoices, bills, payroll and rent once, and it shows the bank balance week by week and names every week you would run short, while there is still time to do something about it.</p>
+  <a class="btn" href="/lowpoint/">Open the free 13-week forecast</a>
+  <a class="btn ghost" href="/lowpoint/13-week-cash-flow-forecast-template/">Free Excel template and guide</a>
+  <a class="btn ghost" href="https://machinebout.gumroad.com/l/lowpoint-cash-flow-forecast" rel="noopener">Lowpoint Pro workbook, US$29</a>
+</div>
+
+<h2>How the check works</h2>
+<p>It works out the balance after payroll three ways:</p>
+<ul>
+<li><b>Worst case:</b> none of the customer payments arrive in time. Cash today + other cash in &minus; bills &minus; payroll.</li>
+<li><b>Expected:</b> customer payments counted at the chance you chose. Planning on 75% of a likely payment is more honest than planning on all of it.</li>
+<li><b>Best case:</b> every customer pays in full and on time.</li>
+</ul>
+<p>If the worst case still leaves you above the balance you want, payroll is safe. If even the best case leaves you short, no amount of chasing invoices will fix it and you need a different source of cash. In between, the check tells you exactly how much has to arrive from customers before payroll day.</p>
+
+<h2>If you may be short: what to do, fastest first</h2>
+<ol>
+<li><b>Chase one invoice, by phone, today.</b> Pick the largest invoice that is already due. Ask for the payment date, not for "an update". One collected invoice is often the whole gap.</li>
+<li><b>Offer a small discount for payment this week</b> on an invoice that is not due yet. Two percent off is cheap next to a missed payroll.</li>
+<li><b>Move a bill, by agreement.</b> Call the supplier or landlord before the due date and agree a new one. Do not simply pay late: an agreed delay keeps the relationship and the terms.</li>
+<li><b>Use a facility you already have</b> (overdraft, credit line, business card for supplier bills) so that bank cash is kept for wages.</li>
+<li><b>Put owner money in as a short loan,</b> written down, with a date to take it back out.</li>
+<li><b>Talk to your accountant before payroll day, not after,</b> if none of these closes the gap. In most countries wages and payroll taxes have legal deadlines and the rules on paying late are strict.</li>
+</ol>
+
+<h2>Why profitable businesses miss payroll</h2>
+<p>Payroll is paid on a fixed day; customers pay when they pay. A business can be profitable on paper and still have a week in which wages, rent and a tax payment all leave the bank before two large invoices come in. The cure is not more profit. It is seeing that week a month or two ahead, which is what a rolling 13-week cash flow forecast is for.</p>
+
+<footer>Lowpoint is published by Machine Bout. Nothing you type leaves your browser. This page is a planning aid, not accounting, payroll, tax or legal advice. More: <a href="/lowpoint/">13-week cash flow forecast app</a> · <a href="/lowpoint/cash-runway-calculator/">cash runway calculator</a> · <a href="/lowpoint/13-week-cash-flow-forecast-template/">template and guide</a></footer>
+</main>
+<script>
+(function(){
+"use strict";
+function num(v){ if (v === null || v === undefined) return 0; var x = parseFloat(String(v).replace(/[,\s]/g, "")); return isFinite(x) ? x : 0; }
+// Balances are "after payroll, above the balance you want left". verdict: safe | depends | short.
+function check(s){
+  var cash = num(s.cash), payroll = Math.max(0, num(s.payroll)), rec = Math.max(0, num(s.receipts)),
+      ch = Math.min(100, Math.max(0, s.chance === "" || s.chance === undefined ? 100 : num(s.chance))) / 100,
+      other = Math.max(0, num(s.other)), bills = Math.max(0, num(s.bills)), buffer = Math.max(0, num(s.buffer));
+  var base = cash + other - bills - payroll;
+  var r = {worst: base, expected: base + rec * ch, best: base + rec, buffer: buffer, receipts: rec};
+  r.need = Math.max(0, buffer - base);            // amount that must arrive from customers
+  r.verdict = r.worst >= buffer ? "safe" : (r.best >= buffer ? "depends" : "short");
+  r.gap = r.verdict === "short" ? buffer - r.best : 0; // still missing even if every customer pays
+  return r;
+}
+window.__payroll = check;
+function fmt(x){ return (x < 0 ? "-" : "") + Math.abs(Math.round(x)).toLocaleString("en-US"); }
+var ids = ["cash", "payroll", "receipts", "chance", "other", "bills", "buffer"];
+function state(){ var s = {}; ids.forEach(function(i){ s[i] = document.getElementById(i).value; }); return s; }
+function render(){
+  var s = state(), H = document.getElementById("headline"), D = document.getElementById("detail"), T = document.getElementById("tablewrap");
+  T.innerHTML = ""; D.textContent = ""; H.className = "";
+  if (!num(s.payroll)) { H.textContent = "Enter your numbers above."; return; }
+  var r = check(s);
+  if (r.verdict === "safe") {
+    H.className = "ok"; H.textContent = "Yes. Payroll is covered even if no customer pays in time.";
+    D.textContent = "Worst case you would have " + fmt(r.worst) + " left after payroll.";
+  } else if (r.verdict === "depends") {
+    H.className = "warn"; H.textContent = "Only if customers pay: at least " + fmt(r.need) + " must arrive before payroll day.";
+    var pct = r.receipts ? Math.round(r.need / r.receipts * 100) : 0;
+    D.textContent = "That is " + pct + "% of the " + fmt(r.receipts) + " you expect. " + (r.expected >= r.buffer
+      ? "At the chance you chose you are covered, with " + fmt(r.expected - r.buffer) + " to spare. Confirm the payment dates with those customers now."
+      : "At the chance you chose you would be " + fmt(r.buffer - r.expected) + " short. Start with the steps below today.");
+  } else {
+    H.className = "bad"; H.textContent = "No. You are " + fmt(r.gap) + " short even if every customer pays on time.";
+    D.textContent = "Chasing invoices alone will not close this gap. You need to move a bill, use a facility or add cash: see the steps below.";
+  }
+  var rows = [["Worst case: no customer payment arrives", r.worst], ["Expected: customer payments at the chance you chose", r.expected], ["Best case: every customer pays on time", r.best]];
+  var t = "<table style='margin-top:14px'><tr><th>Balance after payroll</th><th class='n'>Amount</th></tr>";
+  rows.forEach(function(x){ t += "<tr><td>" + x[0] + "</td><td class='n" + (x[1] < r.buffer ? " neg" : "") + "'>" + fmt(x[1]) + "</td></tr>"; });
+  T.innerHTML = t + "</table>" + (r.buffer ? "<p class='muted' style='margin:8px 0 0'>Amounts in red are below the " + fmt(r.buffer) + " you want left.</p>" : "");
+}
+ids.forEach(function(i){ var el = document.getElementById(i); el.addEventListener("input", render); el.addEventListener("change", render); });
+document.getElementById("sample").addEventListener("click", function(e){
+  e.preventDefault();
+  var v = {cash: "38,000", payroll: "52,000", receipts: "45,000", chance: "75", other: "6,000", bills: "9,400", buffer: "5,000"};
+  ids.forEach(function(i){ document.getElementById(i).value = v[i]; }); render();
+});
+document.getElementById("clear").addEventListener("click", function(e){
+  e.preventDefault(); ids.forEach(function(i){ document.getElementById(i).value = i === "chance" ? "75" : ""; }); render();
+});
+})();
+</script>
+</body>
+</html>
