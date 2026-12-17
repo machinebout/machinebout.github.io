@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DIO Calculator (Days Inventory Outstanding / Stock Days) and the cash it ties up | Lowpoint</title>
+<meta name="description" content="Free DIO calculator. Enter the value of your stock and your cost of sales for a period to see your days inventory outstanding (stock days), how much cash each day of stock ties up, and how much cash you would release by holding a few days less stock.">
+<link rel="canonical" href="https://machinebout.github.io/lowpoint/dio-calculator/">
+<meta property="og:title" content="DIO Calculator: days inventory outstanding and the cash it ties up">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://machinebout.github.io/lowpoint/dio-calculator/">
+<style>
+body{margin:0;background:#f6f7f5;color:#17231f;font:17px/1.65 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+main{max-width:820px;margin:0 auto;padding:30px 20px 50px}
+.brand{font-weight:800;letter-spacing:.02em;color:#0f766e;font-size:15px;text-transform:uppercase;text-decoration:none}
+h1{font-size:34px;line-height:1.18;margin:8px 0 12px}
+h2{font-size:23px;margin:34px 0 8px}
+p,li{color:#28362f}
+.lead{font-size:19px;color:#44534d}
+.box{background:#fff;border:1px solid #0f766e;border-radius:12px;padding:18px;margin:22px 0}
+.btn{display:inline-block;background:#0f766e;color:#fff;border-radius:8px;padding:10px 17px;font-weight:700;text-decoration:none;margin:6px 8px 0 0}
+.btn.ghost{background:transparent;color:#0f766e;border:1px solid #0f766e}
+table{border-collapse:collapse;width:100%;font-size:15.5px;background:#fff}
+td,th{border:1px solid #d9ddd8;padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#e6f4f1}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+a{color:#0f766e}
+footer{color:#5d6b66;font-size:13px;margin-top:40px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}h1{font-size:28px}}
+label{display:block;font-weight:600;font-size:15px}
+label small{display:block;font-weight:400;color:#5d6b66;font-size:13px;line-height:1.35}
+input,select{width:100%;box-sizing:border-box;font:inherit;padding:9px 10px;border:1px solid #b9c2bd;border-radius:8px;margin-top:4px;background:#fffdf2}
+#headline{font-size:25px;font-weight:800;line-height:1.25;margin:0 0 6px;color:#0f766e}
+.muted{color:#5d6b66;font-size:14.5px}
+</style>
+</head>
+<body>
+<main>
+<a class="brand" href="/lowpoint/">Lowpoint</a>
+<h1>DIO Calculator: days inventory outstanding</h1>
+<p class="lead">DIO, also called stock days or inventory days, is the average number of days your stock sits on the shelf before it is sold. Every one of those days is cash you have already spent and not yet earned back. This calculator works out your DIO and puts a money figure on each day.</p>
+
+<div class="box">
+  <div class="grid">
+    <label>Value of your stock now
+      <small>Inventory at cost: what you paid for it, not what you sell it for.</small>
+      <input id="inv" inputmode="decimal" placeholder="e.g. 150,000"></label>
+    <label>Cost of sales in the period
+      <small>Cost of goods sold, also at cost.</small>
+      <input id="cogs" inputmode="decimal" placeholder="e.g. 450,000"></label>
+    <label>Length of the period
+      <select id="days"><option value="30">A month (30 days)</option><option value="90" selected>A quarter (90 days)</option><option value="365">A year (365 days)</option></select></label>
+    <label>Target DIO, days (optional)
+      <small>The number of days of stock you want to hold.</small>
+      <input id="target" inputmode="decimal" placeholder="e.g. 20"></label>
+  </div>
+  <p style="margin:14px 0 0"><a class="btn" href="#" id="sample">Fill in a sample business</a></p>
+</div>
+
+<div class="box" aria-live="polite">
+  <p id="headline">Enter your numbers above.</p>
+  <p id="detail" class="muted"></p>
+  <div id="tablewrap"></div>
+</div>
+
+<div class="box">
+  <b>DIO is an average. Your bank balance depends on when you pay for stock and when it sells.</b>
+  <p style="margin:6px 0 10px;font-size:16px">Lowpoint is a free 13-week cash flow forecast: enter the stock orders you have to pay for and the sales you expect, and see week by week where your bank balance reaches its lowest point.</p>
+  <a class="btn" href="/lowpoint/">Open the free 13-week forecast</a>
+  <a class="btn ghost" href="/lowpoint/13-week-cash-flow-forecast-template/">Free Excel template and guide</a>
+  <a class="btn ghost" href="https://machinebout.gumroad.com/l/lowpoint-cash-flow-forecast" rel="noopener">Lowpoint Pro, US$29</a>
+</div>
+
+<h2>The DIO formula</h2>
+<p><b>DIO = inventory &divide; cost of sales in the period &times; number of days in the period</b></p>
+<p>A business holding 150,000 of stock with a cost of sales of 450,000 in the last quarter has a DIO of 150,000 &divide; 450,000 &times; 90 = <b>30 days</b>. It sells 5,000 of stock a day at cost, so each day of DIO ties up 5,000 of cash. Holding 20 days of stock instead of 30 would release 10 &times; 5,000 = 50,000, once, without selling anything more.</p>
+<p>Both numbers must be at cost. If you divide stock at cost by sales at selling price, the answer comes out too low.</p>
+
+<h2>Is a lower DIO always better?</h2>
+<p>No. Stock exists so that you can say yes when a customer orders. Cut it too far and you lose sales, pay for rush deliveries and annoy regular customers. The useful question is which stock is slow: one average hides fast lines that sell in a week and slow lines that have not moved in six months. The slow lines are where the cash is.</p>
+
+<h2>Four ways to bring DIO down without running out</h2>
+<ol>
+<li><b>List stock by days since the last sale.</b> Discount, bundle or return what has not moved.</li>
+<li><b>Order smaller amounts more often</b> where the supplier allows it, even at a slightly higher unit price.</li>
+<li><b>Set a reorder point for each fast line</b> instead of ordering everything on the same day.</li>
+<li><b>Ask suppliers for longer terms on slow lines,</b> so that the stock is partly paid for by the time it sells. The <a href="/lowpoint/dpo-calculator/">DPO calculator</a> shows what each extra day is worth.</li>
+</ol>
+
+<h2>DIO in the cash conversion cycle</h2>
+<p>DIO is the first of three numbers in the cash conversion cycle: days in stock, plus days to get paid (<a href="/lowpoint/dso-calculator/">DSO</a>), minus days you take to pay suppliers (<a href="/lowpoint/dpo-calculator/">DPO</a>). The <a href="/lowpoint/cash-conversion-cycle-calculator/">cash conversion cycle calculator</a> puts the three together.</p>
+
+<footer>Lowpoint is published by Machine Bout. Nothing you type leaves your browser. This page is a planning aid, not accounting, tax or legal advice. More free tools: <a href="/lowpoint/cash-runway-calculator/">cash runway calculator</a> · <a href="/lowpoint/days-cash-on-hand-calculator/">days cash on hand calculator</a> · <a href="/lowpoint/payroll-cash-check/">can I make payroll? check</a></footer>
+</main>
+<script>
+(function(){
+"use strict";
+function num(v){ if (v === null || v === undefined) return NaN; var x = parseFloat(String(v).replace(/[,\s]/g, "")); return isFinite(x) ? x : NaN; }
+function calc(s){
+  var inv = num(s.inv), cogs = num(s.cogs), days = num(s.days), t = num(s.target);
+  if (!(inv >= 0) || !(cogs > 0) || !(days > 0)) return null;
+  var r = {daily: cogs / days, dio: inv / cogs * days};
+  if (t >= 0) { r.target = t; r.release = (r.dio - t) * r.daily; }
+  return r;
+}
+window.__dio = calc;
+function fmt(x){ return (x < 0 ? "-" : "") + Math.abs(Math.round(x)).toLocaleString("en-US"); }
+var ids = ["inv", "cogs", "days", "target"], $ = function(i){ return document.getElementById(i); };
+function render(){
+  var s = {}; ids.forEach(function(i){ s[i] = $(i).value; });
+  var r = calc(s), H = $("headline"), D = $("detail"), T = $("tablewrap"); T.innerHTML = ""; D.textContent = "";
+  if (!r) { H.textContent = "Enter the value of your stock and your cost of sales."; return; }
+  H.textContent = "DIO: " + r.dio.toFixed(1) + " days.";
+  D.textContent = "You sell about " + fmt(r.daily) + " of stock a day at cost, so each day of DIO ties up " + fmt(r.daily) + " of cash.";
+  var t = "<table><tr><th>If you held</th><th class='n'>Cash released</th></tr>";
+  [5, 10, 15].forEach(function(n){ if (r.dio - n >= 0) t += "<tr><td>" + n + " days less stock (DIO " + (r.dio - n).toFixed(1) + ")</td><td class='n'>" + fmt(n * r.daily) + "</td></tr>"; });
+  if (r.release !== undefined) t += "<tr><td><b>At your target of " + r.target + " days</b></td><td class='n'><b>" + (r.release >= 0 ? fmt(r.release) : "already below target") + "</b></td></tr>";
+  T.innerHTML = t + "</table>";
+}
+ids.forEach(function(i){ $(i).addEventListener("input", render); $(i).addEventListener("change", render); });
+$("sample").addEventListener("click", function(e){ e.preventDefault(); $("inv").value = "150,000"; $("cogs").value = "450,000"; $("days").value = "90"; $("target").value = "20"; render(); });
+})();
+</script>
+</body>
+</html>
