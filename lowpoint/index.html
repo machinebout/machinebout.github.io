@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free 13-Week Cash Flow Forecast: find the week you run short | Lowpoint</title>
+<meta name="description" content="Free online 13-week cash flow forecast for small businesses. Enter invoices, bills, payroll and rent, and see week by week when your bank balance hits its lowest point. No sign-up; your numbers stay in your browser.">
+<link rel="canonical" href="https://machinebout.github.io/lowpoint/">
+<meta property="og:title" content="Lowpoint: free 13-week cash flow forecast">
+<meta property="og:description" content="See the week your business runs short of cash before it arrives. No sign-up, nothing uploaded.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://machinebout.github.io/lowpoint/">
+<style>
+:root{--bg:#f6f7f5;--card:#fff;--line:#d9ddd8;--ink:#17231f;--muted:#5d6b66;--acc:#0f766e;--accbg:#e6f4f1;--warn:#b45309;--warnbg:#fef3c7;--bad:#b91c1c;--badbg:#fee2e2;--in:#fffbea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+header{max-width:1160px;margin:0 auto;padding:28px 20px 6px}
+.brand{font-weight:800;letter-spacing:.02em;color:var(--acc);font-size:15px;text-transform:uppercase}
+h1{font-size:34px;line-height:1.15;margin:6px 0 8px}
+.lead{color:var(--muted);max-width:760px;margin:0}
+main{max-width:1160px;margin:0 auto;padding:14px 20px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:16px 0}
+h2{font-size:19px;margin:0 0 4px}
+.hint{color:var(--muted);font-size:14px;margin:0 0 12px}
+.grid5{display:grid;grid-template-columns:2fr 1fr 1.3fr 1.3fr 1.3fr;gap:12px}
+@media(max-width:820px){.grid5{grid-template-columns:1fr 1fr}h1{font-size:27px}}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:3px}
+input,select{width:100%;background:var(--in);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:8px 9px;font:inherit}
+input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
+table{border-collapse:collapse;width:100%}
+.rows td{padding:3px 4px}.rows th{font-size:13px;color:var(--muted);font-weight:600;text-align:left;padding:2px 4px}
+.rows td.x{width:34px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc);font-weight:600}
+.btn.small{padding:5px 11px;font-size:14px}
+.del{background:transparent;border:0;color:var(--muted);font-size:18px;line-height:1;padding:4px 8px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+#headline{font-size:22px;font-weight:700;line-height:1.3;margin:0 0 6px}
+#headline.ok{color:var(--acc)}#headline.warn{color:var(--warn)}#headline.bad{color:var(--bad)}
+#sub{color:var(--muted);margin:0 0 14px}
+.scroll{overflow-x:auto}
+#fc{font-variant-numeric:tabular-nums;font-size:14.5px;min-width:980px}
+#fc th,#fc td{border:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}
+#fc th:first-child,#fc td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+#fc thead th{background:var(--acc);color:#fff;border-color:var(--acc)}
+#fc thead th:first-child{background:var(--acc)}
+#fc tr.tot td{font-weight:700;background:#f3f4f2}
+#fc tr.close td{font-weight:700;background:var(--accbg)}
+#fc td.neg{color:var(--bad)}
+#fc td.warn{background:var(--warnbg)!important;color:var(--warn);font-weight:700}
+#fc td.bad{background:var(--badbg)!important;color:var(--bad);font-weight:700}
+svg{width:100%;height:auto;display:block;margin-top:16px}
+.faq h3{font-size:17px;margin:16px 0 4px}.faq p{margin:0;color:#33423d}
+footer{max-width:1160px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Lowpoint</div>
+  <h1>See the week you run short of cash, before it arrives</h1>
+  <p class="lead">A free 13-week cash flow forecast for small businesses. Enter what you expect to receive and pay; Lowpoint shows your bank balance week by week and the lowest point ahead. No sign-up. Your numbers stay in your browser.</p>
+</header>
+<main>
+<section class="card">
+  <h2>1. Your starting point</h2>
+  <p class="hint">Use the real bank balance from today, all business accounts added together.</p>
+  <div class="grid5">
+    <div><label for="name">Business name (optional)</label><input id="name" autocomplete="off"></div>
+    <div><label for="cur">Currency</label><input id="cur" value="AED" autocomplete="off"></div>
+    <div><label for="start">Week 1 starts on</label><input id="start" type="date"></div>
+    <div><label for="open">Cash in the bank now</label><input id="open" inputmode="decimal" autocomplete="off"></div>
+    <div><label for="buffer">Smallest balance you are comfortable with</label><input id="buffer" inputmode="decimal" autocomplete="off"></div>
+  </div>
+  <div class="bar"><button class="btn ghost small" id="sample" type="button">Fill in a sample business</button><button class="btn ghost small" id="clear" type="button">Clear everything</button></div>
+</section>
+
+<section class="card">
+  <h2>2. Money coming in</h2>
+  <p class="hint">One line per invoice or expected payment. Use the date you really expect the money, not the due date. Lower the chance if you are not sure.</p>
+  <table class="rows" id="ins"><thead><tr><th>From</th><th>Amount</th><th>Date expected</th><th>Chance</th><th></th></tr></thead><tbody></tbody></table>
+  <div class="bar"><button class="btn ghost small" data-add="ins" type="button">+ Add money in</button></div>
+</section>
+
+<section class="card">
+  <h2>3. Bills to pay</h2>
+  <p class="hint">One line per supplier bill or one-off payment, with the date you will pay it.</p>
+  <table class="rows" id="outs"><thead><tr><th>To</th><th>Amount</th><th>Date you will pay</th><th></th></tr></thead><tbody></tbody></table>
+  <div class="bar"><button class="btn ghost small" data-add="outs" type="button">+ Add a bill</button></div>
+</section>
+
+<section class="card">
+  <h2>4. Regular money in and out</h2>
+  <p class="hint">Payroll, rent, subscriptions, loan repayments, daily sales: anything that repeats.</p>
+  <table class="rows" id="regs"><thead><tr><th>What</th><th>In or out</th><th>Amount each time</th><th>How often</th><th>First in week</th><th></th></tr></thead><tbody></tbody></table>
+  <div class="bar"><button class="btn ghost small" data-add="regs" type="button">+ Add a regular item</button></div>
+</section>
+
+<section class="card" id="result">
+  <p id="headline"></p>
+  <p id="sub"></p>
+  <div class="scroll"><table id="fc"></table></div>
+  <div id="chart"></div>
+  <div class="bar"><button class="btn" id="csv" type="button">Download as CSV</button><span class="hint" style="margin:0">Opens in Excel, Google Sheets and Numbers.</span></div>
+</section>
+
+<section class="card faq">
+  <h2>Questions</h2>
+  <h3>What is a 13-week cash flow forecast?</h3>
+  <p>A week-by-week list of the cash you expect to receive and pay over the next quarter, starting from today's bank balance. It answers one question a profit and loss report cannot: will there be enough money in the bank in the week the payroll, the rent and the tax bill all fall due?</p>
+  <h3>Why 13 weeks?</h3>
+  <p>It is one quarter: long enough to see a shortfall while there is still time to act (chase an invoice, delay a purchase, arrange funding), and short enough that the numbers are still based on real invoices and bills instead of guesses.</p>
+  <h3>How does Lowpoint place an amount in a week?</h3>
+  <p>By its date. Anything dated before week 1 (an overdue invoice, for example) is counted in week 1. Anything dated after week 13 is left out and shown separately. Money in is multiplied by the chance you give it, so an invoice of 10,000 at 50% counts as 5,000.</p>
+  <h3>What should I enter: profit or cash?</h3>
+  <p>Cash. Enter the amounts that will really reach or leave the bank, including VAT, in the week they move.</p>
+  <h3>How often should I update it?</h3>
+  <p>Once a week, on the same day. Move the start date forward one week, enter the real bank balance, and re-date anything that did not arrive.</p>
+  <h3>Is my data sent anywhere?</h3>
+  <p>No. This page has no sign-up, no analytics and no server behind it. What you type is kept only in your own browser so that a refresh does not lose it. "Clear everything" removes it.</p>
+  <h3>Is this financial advice?</h3>
+  <p>No. Lowpoint adds up the numbers you enter. It is a planning tool, not accounting, tax or legal advice, and it cannot know what you left out.</p>
+</section>
+</main>
+<footer>Lowpoint is published by Machine Bout. Version 0.1.</footer>
+
+<script>
+(function () {
+  "use strict";
+  var W = 13, KEY = "lowpoint-v1", DAY = 86400000;
+  var $ = function (id) { return document.getElementById(id); };
+  var state;
+
+  function iso(d) { return d.toISOString().slice(0, 10); }
+  function parse(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : null; }
+  function nextMonday() { var n = new Date(), t = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()), dow = new Date(t).getUTCDay(); return iso(new Date(t + ((8 - dow) % 7) * DAY)); }
+  function plus(s, days) { return iso(new Date(parse(s) + days * DAY)); }
+  function num(v) { if (typeof v === "number") return isFinite(v) ? v : 0; var x = parseFloat(String(v == null ? "" : v).replace(/[,\s]/g, "")); return isFinite(x) ? x : 0; }
+  function blank() { return {name: "", cur: "AED", start: nextMonday(), open: "", buffer: "", ins: [{}, {}, {}], outs: [{}, {}, {}], regs: [{}, {}]}; }
+  function sampleState() {
+    var s = nextMonday();
+    return {name: "Sample Trading LLC", cur: "AED", start: s, open: "95000", buffer: "40000",
+      ins: [["Al Noor Trading, INV-1041", 48000, 2, 100], ["Gulf Mart, INV-1042", 31500, 9, 90], ["Desert Line Logistics, overdue", 22000, -6, 60], ["Blue Dune Cafe, INV-1044", 12750, 16, 100], ["Al Noor Trading, INV-1047", 52000, 30, 100], ["Harbour Tech, INV-1049", 64000, 44, 80], ["Gulf Mart, INV-1051", 29000, 58, 90], ["Palm Events, deposit", 40000, 72, 50], ["Harbour Tech, INV-1055", 61000, 86, 80], ["Blue Dune Cafe, INV-1058", 14000, 100, 100]]
+        .map(function (r) { return {who: r[0], amount: String(r[1]), date: plus(s, r[2]), chance: String(r[3])}; }),
+      outs: [["Emirates Packaging", 26500, 4], ["Coastal Freight", 18200, 11], ["Emirates Packaging", 31000, 25], ["Print House", 9400, 32], ["Tax payment", 38000, 30], ["Coastal Freight", 17600, 46], ["Emirates Packaging", 28500, 60], ["Insurance renewal", 21000, 67], ["Coastal Freight", 19100, 81], ["Emirates Packaging", 30000, 95]]
+        .map(function (r) { return {who: r[0], amount: String(r[1]), date: plus(s, r[2])}; }),
+      regs: [{what: "Cash and card sales", dir: "in", amount: "9000", every: "1", first: "1"}, {what: "Payroll", dir: "out", amount: "48000", every: "4", first: "4"}, {what: "Rent (quarterly)", dir: "out", amount: "45000", every: "0", first: "2"}, {what: "Utilities and subscriptions", dir: "out", amount: "1800", every: "1", first: "1"}, {what: "Loan repayment", dir: "out", amount: "7500", every: "4", first: "3"}]};
+  }
+
+  // ---- the forecast itself (kept free of the page so it can be tested)
+  function forecast(s) {
+    var start = parse(s.start), i, w, r = {cashIn: [], cashOut: [], open: [], close: [], status: [], laterIn: 0, laterOut: 0, dates: []};
+    for (w = 0; w < W; w++) { r.cashIn.push(0); r.cashOut.push(0); r.dates.push(start === null ? "" : iso(new Date(start + w * 7 * DAY))); }
+    function week(dateStr) { var t = parse(dateStr); if (t === null || start === null) return null; return Math.max(1, Math.floor((t - start) / (7 * DAY)) + 1); }
+    (s.ins || []).forEach(function (x) {
+      var a = num(x.amount), wk = week(x.date); if (!a || wk === null) return;
+      var c = x.chance === "" || x.chance == null ? 1 : Math.min(100, Math.max(0, num(x.chance))) / 100;
+      if (wk <= W) r.cashIn[wk - 1] += a * c; else r.laterIn += a * c;
+    });
+    (s.outs || []).forEach(function (x) {
+      var a = num(x.amount), wk = week(x.date); if (!a || wk === null) return;
+      if (wk <= W) r.cashOut[wk - 1] += a; else r.laterOut += a;
+    });
+    (s.regs || []).forEach(function (x) {
+      var a = num(x.amount), first = Math.min(W, Math.max(1, Math.round(num(x.first)) || 1)), every = Math.round(num(x.every)); if (!a) return;
+      for (w = first; w <= W; w += (every > 0 ? every : W + 1)) (x.dir === "in" ? r.cashIn : r.cashOut)[w - 1] += a;
+    });
+    var cash = num(s.open), buf = num(s.buffer);
+    for (w = 0; w < W; w++) {
+      r.open.push(cash); cash = cash + r.cashIn[w] - r.cashOut[w]; r.close.push(cash);
+      r.status.push(cash < 0 ? "OVERDRAWN" : cash < buf ? "BELOW BUFFER" : "OK");
+    }
+    r.low = Math.min.apply(null, r.close); r.lowWeek = r.close.indexOf(r.low) + 1;
+    r.flagged = r.status.filter(function (x) { return x !== "OK"; }).length;
+    r.need = Math.max(0, buf - r.low); r.buffer = buf;
+    return r;
+  }
+  window.__forecast = forecast;
+
+  function fmt(n) { var v = Math.round(n); return (v < 0 ? "-" : "") + Math.abs(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function nice(dateStr) { var t = parse(dateStr); if (t === null) return ""; return new Date(t).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric", timeZone: "UTC"}); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); }
+
+  var COLS = {
+    ins: [["who", "text", "Customer or invoice"], ["amount", "num", "0"], ["date", "date", ""], ["chance", "chance", ""]],
+    outs: [["who", "text", "Supplier or bill"], ["amount", "num", "0"], ["date", "date", ""]],
+    regs: [["what", "text", "Payroll, rent, sales..."], ["dir", "dir", ""], ["amount", "num", "0"], ["every", "every", ""], ["first", "first", ""]]
+  };
+  function cell(kind, list, i, c) {
+    var v = state[list][i][c[0]], a = ' data-l="' + list + '" data-i="' + i + '" data-k="' + c[0] + '"', o, k;
+    if (c[1] === "text") return '<input' + a + ' value="' + esc(v) + '" placeholder="' + c[2] + '" autocomplete="off">';
+    if (c[1] === "num") return '<input' + a + ' value="' + esc(v) + '" inputmode="decimal" placeholder="0" autocomplete="off">';
+    if (c[1] === "date") return '<input type="date"' + a + ' value="' + esc(v) + '">';
+    if (c[1] === "chance") o = [["100", "100% certain"], ["90", "90%"], ["80", "80%"], ["60", "60%"], ["50", "50%"], ["25", "25%"]];
+    if (c[1] === "dir") o = [["out", "Money out"], ["in", "Money in"]];
+    if (c[1] === "every") o = [["1", "Every week"], ["2", "Every 2 weeks"], ["4", "Every 4 weeks"], ["0", "Once"]];
+    if (c[1] === "first") { o = []; for (k = 1; k <= W; k++) o.push([String(k), "Week " + k]); }
+    if (v === undefined || v === "" || v === null) { v = o[0][0]; state[list][i][c[0]] = v; }
+    return "<select" + a + ">" + o.map(function (p) { return '<option value="' + p[0] + '"' + (String(v) === p[0] ? " selected" : "") + ">" + p[1] + "</option>"; }).join("") + "</select>";
+  }
+  function drawRows(list) {
+    $(list).tBodies[0].innerHTML = state[list].map(function (_, i) {
+      return "<tr>" + COLS[list].map(function (c) { return "<td>" + cell(c[1], list, i, c) + "</td>"; }).join("") + '<td class="x"><button class="del" type="button" title="Remove" data-del="' + list + '" data-i="' + i + '">&times;</button></td></tr>';
+    }).join("");
+  }
+  function drawSetup() { ["name", "cur", "start", "open", "buffer"].forEach(function (k) { $(k).value = state[k] == null ? "" : state[k]; }); }
+
+  function render() {
+    var r = forecast(state), cur = esc((state.cur || "").trim()), w, h, cls, sub = [];
+    var money = function (n) { return (cur ? cur + " " : "") + fmt(n); };
+    var firstBad = r.status.indexOf("OVERDRAWN") + 1;
+    var empty = !num(state.open) && !r.cashIn.concat(r.cashOut).some(function (v) { return v !== 0; });
+    if (empty) { cls = "ok"; h = "Enter your numbers above, or fill in a sample business to see how it works."; }
+    else if (r.low < 0) { cls = "bad"; h = "You go overdrawn in week " + firstBad + ". Your lowest point is " + money(r.low) + " in week " + r.lowWeek + "."; }
+    else if (r.flagged) { cls = "warn"; h = "Your lowest point is " + money(r.low) + " in week " + r.lowWeek + ", below your buffer."; }
+    else { cls = "ok"; h = "Your lowest point is " + money(r.low) + " in week " + r.lowWeek + ". You stay above your buffer."; }
+    $("headline").className = cls; $("headline").textContent = h;
+    if (!empty) sub.push("Week " + r.lowWeek + " starts on " + nice(r.dates[r.lowWeek - 1]) + ".");
+    if (r.flagged) sub.push(r.flagged + (r.flagged === 1 ? " week is" : " weeks are") + " below your buffer or overdrawn. To stay at your buffer all 13 weeks you need " + money(r.need) + " more.");
+    if (r.laterIn || r.laterOut) sub.push("Dated after week 13 and left out: " + money(r.laterIn) + " in, " + money(r.laterOut) + " out.");
+    $("sub").textContent = sub.join(" ");
+    var t = "<thead><tr><th>Week</th>";
+    for (w = 0; w < W; w++) t += "<th>" + (w + 1) + "</th>";
+    t += "</tr></thead><tbody><tr><td>Starting</td>";
+    for (w = 0; w < W; w++) t += "<td>" + esc(nice(r.dates[w]).replace(/ \d{4}$/, "")) + "</td>";
+    function row(label, arr, c, sign) { var x = '<tr class="' + (c || "") + '"><td>' + label + "</td>"; for (var k = 0; k < W; k++) x += '<td class="' + (sign && arr[k] < 0 ? "neg" : "") + '">' + fmt(arr[k]) + "</td>"; return x + "</tr>"; }
+    t += "</tr>" + row("Opening cash", r.open, "", true) + row("Cash in", r.cashIn) + row("Cash out", r.cashOut);
+    t += row("Net cash flow", r.cashIn.map(function (v, k) { return v - r.cashOut[k]; }), "tot", true);
+    t += '<tr class="close"><td>Closing cash</td>';
+    for (w = 0; w < W; w++) t += '<td class="' + (r.status[w] === "OVERDRAWN" ? "bad" : r.status[w] === "BELOW BUFFER" ? "warn" : "") + '">' + fmt(r.close[w]) + "</td>";
+    t += "</tr><tr><td>Status</td>";
+    for (w = 0; w < W; w++) t += '<td class="' + (r.status[w] === "OVERDRAWN" ? "bad" : r.status[w] === "BELOW BUFFER" ? "warn" : "") + '">' + (r.status[w] === "OK" ? "OK" : r.status[w] === "OVERDRAWN" ? "Overdrawn" : "Below buffer") + "</td>";
+    $("fc").innerHTML = t + "</tr></tbody>";
+    chart(r);
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function chart(r) {
+    var Wd = 1100, H = 300, L = 80, R = 20, T = 20, B = 36, lo = Math.min(0, r.low, r.buffer), hi = Math.max.apply(null, r.close.concat([r.buffer, 1])), span = (hi - lo) || 1;
+    var x = function (i) { return L + i * (Wd - L - R) / (W - 1); }, y = function (v) { return T + (hi - v) * (H - T - B) / span; }, s = "", i;
+    for (i = 0; i <= 4; i++) { var v = lo + span * i / 4; s += '<line x1="' + L + '" x2="' + (Wd - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#e3e7e2"/><text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="12" fill="#5d6b66">' + fmt(v) + "</text>"; }
+    for (i = 0; i < W; i++) s += '<text x="' + x(i) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="12" fill="#5d6b66">W' + (i + 1) + "</text>";
+    if (lo < 0) s += '<line x1="' + L + '" x2="' + (Wd - R) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="#b91c1c" stroke-width="1"/>';
+    if (r.buffer > 0) s += '<line x1="' + L + '" x2="' + (Wd - R) + '" y1="' + y(r.buffer) + '" y2="' + y(r.buffer) + '" stroke="#b45309" stroke-width="1.5" stroke-dasharray="6 5"/><text x="' + (Wd - R) + '" y="' + (y(r.buffer) - 6) + '" text-anchor="end" font-size="12" fill="#b45309">your buffer</text>';
+    s += '<polyline fill="none" stroke="#0f766e" stroke-width="3" stroke-linejoin="round" points="' + r.close.map(function (v, k) { return x(k) + "," + y(v); }).join(" ") + '"/>';
+    r.close.forEach(function (v, k) { s += '<circle cx="' + x(k) + '" cy="' + y(v) + '" r="' + (k === r.lowWeek - 1 ? 6 : 3.5) + '" fill="' + (r.status[k] === "OVERDRAWN" ? "#b91c1c" : r.status[k] === "BELOW BUFFER" ? "#b45309" : "#0f766e") + '"/>'; });
+    $("chart").innerHTML = '<svg viewBox="0 0 ' + Wd + " " + H + '" role="img" aria-label="Closing cash by week">' + s + "</svg>";
+  }
+
+  function csv() {
+    var r = forecast(state), q = function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }, rows = [], w, line;
+    rows.push([q((state.name ? state.name + ": " : "") + "13-week cash flow forecast"), q(state.cur || "")]);
+    var add = function (label, f) { line = [q(label)]; for (w = 0; w < W; w++) line.push(f(w)); rows.push(line); };
+    add("Week", function (k) { return k + 1; }); add("Week starting", function (k) { return r.dates[k]; });
+    add("Opening cash", function (k) { return r.open[k].toFixed(2); }); add("Cash in", function (k) { return r.cashIn[k].toFixed(2); });
+    add("Cash out", function (k) { return r.cashOut[k].toFixed(2); }); add("Net cash flow", function (k) { return (r.cashIn[k] - r.cashOut[k]).toFixed(2); });
+    add("Closing cash", function (k) { return r.close[k].toFixed(2); }); add("Status", function (k) { return q(r.status[k]); });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["﻿" + rows.map(function (x) { return x.join(","); }).join("\r\n") + "\r\n"], {type: "text/csv"}));
+    a.download = "13-week-cash-flow-forecast.csv"; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  function drawAll() { drawSetup(); ["ins", "outs", "regs"].forEach(drawRows); render(); }
+  try { state = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { state = null; }
+  if (!state || !state.ins || !state.outs || !state.regs) state = blank();
+  document.addEventListener("input", function (e) {
+    var t = e.target, l = t.getAttribute("data-l");
+    if (l) state[l][+t.getAttribute("data-i")][t.getAttribute("data-k")] = t.value;
+    else if (["name", "cur", "start", "open", "buffer"].indexOf(t.id) >= 0) state[t.id] = t.value;
+    else return;
+    render();
+  });
+  document.addEventListener("click", function (e) {
+    var t = e.target, add = t.getAttribute("data-add"), del = t.getAttribute("data-del");
+    if (add) { state[add].push({}); drawRows(add); render(); }
+    else if (del) { state[del].splice(+t.getAttribute("data-i"), 1); drawRows(del); render(); }
+  });
+  $("sample").addEventListener("click", function () { state = sampleState(); drawAll(); });
+  $("clear").addEventListener("click", function () { state = blank(); drawAll(); });
+  $("csv").addEventListener("click", csv);
+  drawAll();
+})();
+</script>
+</body>
+</html>
