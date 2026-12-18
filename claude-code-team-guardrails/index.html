@@ -109,8 +109,21 @@ pre{overflow-x:auto}
 </section>
 
 <section class="card faq">
+  <h2>Mods: what a team gets by default since Claude Code 2.1.287</h2>
+  <p>A mod is a plugin whose code runs inside Claude Code with the permissions of the person who installed it. The documentation is direct about it: mods are on by default, they are not sandboxed, and a mod can read and write files, start programs and make network requests through its own API. Permission rules and hooks cover Claude's tool calls, not a mod's own calls: with <code>Read(.env)</code> denied, a mod can still read that file with <code>$.fs.read</code>.</p>
+  <ul>
+    <li><b>The built-in guard does not load everywhere.</b> <code>sec-default@builtin</code> runs ahead of users' mods only on a machine with managed settings or a <code>managed-mcp.json</code> file, or in a session on a Team or Enterprise login.</li>
+    <li><b>Managed hooks still come first.</b> A <code>PreToolUse</code> hook in managed settings runs before any mod's <code>tool.call</code> hook. Hooks from repository settings run after the last mod, and a mod that answers the call itself keeps them from running.</li>
+    <li><b>Keeping users' mods out is one option:</b> <code>allowManagedModsOnly</code>, set in managed settings under <code>pluginConfigs</code> with the key <code>cc-plugin-sec-default@builtin</code>. The short form <code>sec-default@builtin</code> is not read there.</li>
+    <li><b><code>prependPlugins</code> replaces the default list.</b> Set it without naming <code>sec-default@builtin</code> and the built-in guard is gone, with every option set on it.</li>
+    <li><b>Review a mod without running it:</b> <code>claude plugin validate ./the-mod</code> prints the events it hooks and the API methods it calls.</li>
+  </ul>
+  <p>The pack has these as three ready managed settings files (no user mods, only your organization's mods, or any mod checked by a policy mod of yours), the policy mod itself with its tests, and a review checklist. A free example of a mod with the smallest possible footprint: <a href="https://github.com/machinebout/pretooluse-shell-guard/tree/main/mod" rel="noopener">shell-guard-mod</a>, whose only API call is the question it asks.</p>
+</section>
+
+<section class="card faq">
   <h2>The pack: Claude Code Team Guardrails</h2>
-  <p>27 plain text files for a team that lets Claude Code work in its repositories. Node.js 18 or later is the only requirement; nothing leaves the machine.</p>
+  <p>38 plain text files for a team that lets Claude Code work in its repositories. Node.js 18 or later is the only requirement; nothing leaves the machine.</p>
   <div class="scroll"><table>
     <tr><th>Part</th><th>What it does</th></tr>
     <tr><td><b>guard-shell</b></td><td>20 rules for the Bash and PowerShell tools. Denies recursive deletes of root, home, project and parent folders, force pushes, deleting a protected branch, skipping git hooks, destructive SQL, a download piped into a shell, destroying cloud resources. Asks before a push to a protected branch, <code>git reset --hard</code>, <code>git clean</code>, publishing, <code>sudo</code>.</td></tr>
@@ -120,13 +133,15 @@ pre{overflow-x:auto}
     <tr><td><b>8 presets</b></td><td><code>.claude/settings.json</code> for Node and TypeScript, Python, Go, Rust, .NET, Java, review-only work and unattended CI, with the hooks wired in.</td></tr>
     <tr><td><b>2 managed settings templates</b></td><td>Baseline and strict, with a deployment guide: file locations per operating system, what each lock does, how to confirm the policy is in force.</td></tr>
     <tr><td><b>CI + CODEOWNERS</b></td><td>A GitHub Actions workflow that lints the agent configuration and runs the hook tests on every pull request.</td></tr>
-    <tr><td><b>3 checklists</b></td><td>MCP server review, settings pull request review, a two week rollout.</td></tr>
+    <tr><td><b>Mods policy</b></td><td>Three managed settings files for mods (no user mods, only your organization's mods, or reviewed mods), a policy mod that keeps out user mods whose code starts programs, uses the network, writes files or submits prompts, in a ready marketplace folder with its tests, and a deployment guide with the log lines that show the policy is in force.</td></tr>
+    <tr><td><b>4 checklists</b></td><td>MCP server review, settings pull request review, a two week rollout, mod review.</td></tr>
     <tr><td><b>Policy</b></td><td>An AI coding agent policy template in 13 short sections, and an exception request form.</td></tr>
   </table></div>
   <h3>What was tested</h3>
   <ul>
     <li>The test file in the pack runs 290 checks, all passing: 148 shell commands against guard-shell, 71 tool calls against guard-secrets, 45 against guard-paths, 6 checks of the audit log and config handling, and 20 runs of the hook scripts as real processes fed the JSON Claude Code sends.</li>
     <li>Every preset and both managed templates pass the open source <a href="https://github.com/machinebout/claude-setup-lint" rel="noopener">claude-setup-lint</a> with no findings.</li>
+    <li>The policy mod passes its 7 tests in Claude Code's own mod test runner (<code>claude plugin test</code>, version 2.1.337) and strict validation: a user mod that starts a program, makes a network request or writes a file does not load, a harmless one does.</li>
     <li>Live session, 18 December 2026: the pack was installed from the zip by its own README steps into an empty folder and run in a real Claude Code session (version 2.1.337, Windows 10, headless). A force push was refused by guard-shell, a shell read and a Grep of <code>.env</code> were refused by guard-secrets, a write to <code>package-lock.json</code> was refused by guard-paths, an ordinary file write went through, and the audit log recorded each of those calls. A Read of <code>.env</code> was refused by the preset's own deny rule before any hook ran, so that call is not in the log.</li>
   </ul>
   <h3>What was not tested</h3>
@@ -134,6 +149,7 @@ pre{overflow-x:auto}
     <li>The ask rules in a live session (a headless run has nobody to ask), and only some of the deny rules were exercised live; the install steps include a one minute check of your own.</li>
     <li>They were run on Windows only, with Node.js 24, and use nothing but Node's standard library.</li>
     <li>The GitHub Actions workflow was not run on GitHub.</li>
+    <li>The three mod policy files were not deployed as managed settings on a machine (that needs administrator rights). Their keys follow the documentation's examples one for one, and the guide lists what to check on one test machine first.</li>
   </ul>
   <p>It is a guardrail against an agent's mistakes, not a sandbox: the hooks read command text, and a script that deletes files from inside is not seen. Full refund if a file does not work as described.</p>
   <p><a class="btn" href="https://machinebout.gumroad.com/l/claude-code-team-guardrails" rel="noopener">Get the pack, US$19 one time</a>
