@@ -62,6 +62,10 @@ footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
 main.guide{display:block;max-width:900px}
 main.guide section.card{margin-bottom:22px}
 .faq li{margin:6px 0}
+.scroll{overflow-x:auto}
+.scroll table{min-width:660px}
+main.guide code{word-break:break-word}
+header,main.guide,footer{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -73,7 +77,7 @@ main.guide section.card{margin-bottom:22px}
 <main class="guide">
 <section class="card faq">
   <h2>The comparison</h2>
-  <table>
+  <div class="scroll"><table>
     <tr><th></th><th>Skill</th><th>Subagent</th><th>Hook</th></tr>
     <tr><td><b>What it is</b></td><td>A folder with a <code>SKILL.md</code>: instructions Claude reads</td><td>A Markdown file with its own system prompt and tools list</td><td>A shell command that Claude Code runs at a fixed point</td></tr>
     <tr><td><b>Where it lives</b></td><td><code>.claude/skills/&lt;name&gt;/SKILL.md</code></td><td><code>.claude/agents/&lt;name&gt;.md</code></td><td>The <code>hooks</code> block of <code>settings.json</code></td></tr>
@@ -82,7 +86,7 @@ main.guide section.card{margin-bottom:22px}
     <tr><td><b>What it can see</b></td><td>It is loaded into your conversation, so Claude has everything that is already there</td><td>Its system prompt and the task Claude writes for it. Not your conversation history</td><td>The details of the event, for example the command about to run</td></tr>
     <tr><td><b>Is it guaranteed?</b></td><td>No. Claude decides whether and how to follow it</td><td>No. Claude decides whether to delegate</td><td>Yes. It runs every time its event and matcher match, and a <code>PreToolUse</code> hook can block the call</td></tr>
     <tr><td><b>Free generator</b></td><td><a href="/skill-md-generator/">SKILL.md generator</a></td><td><a href="/claude-code-subagent-generator/">Subagent generator</a></td><td><a href="/claude-code-hooks/">Hooks generator</a></td></tr>
-  </table>
+  </table></div>
 </section>
 
 <section class="card faq">
