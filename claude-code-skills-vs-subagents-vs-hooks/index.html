@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code skills vs subagents vs hooks: which one to use</title>
+<meta name="description" content="Skills, subagents and hooks in Claude Code compared in one table: who starts each one, where it runs, what it can see and whether it is guaranteed to run. With a short rule for choosing and free generators for all three.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-skills-vs-subagents-vs-hooks/">
+<meta property="og:title" content="Claude Code skills vs subagents vs hooks: which one to use">
+<meta property="og:description" content="One table, one rule for choosing, and the mistakes people make with each.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-skills-vs-subagents-vs-hooks/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>Claude Code <span>skills vs subagents vs hooks</span></h1>
+  <p class="lead">Three ways to change how Claude Code works. They look alike in a folder listing and behave very differently. The short version: a skill is advice, a subagent is a separate worker, a hook is a guarantee.</p>
+</header>
+
+<main class="guide">
+<section class="card faq">
+  <h2>The comparison</h2>
+  <table>
+    <tr><th></th><th>Skill</th><th>Subagent</th><th>Hook</th></tr>
+    <tr><td><b>What it is</b></td><td>A folder with a <code>SKILL.md</code>: instructions Claude reads</td><td>A Markdown file with its own system prompt and tools list</td><td>A shell command that Claude Code runs at a fixed point</td></tr>
+    <tr><td><b>Where it lives</b></td><td><code>.claude/skills/&lt;name&gt;/SKILL.md</code></td><td><code>.claude/agents/&lt;name&gt;.md</code></td><td>The <code>hooks</code> block of <code>settings.json</code></td></tr>
+    <tr><td><b>Who starts it</b></td><td>You, by typing <code>/name</code>, or Claude when the description fits</td><td>Claude, when the description fits the task</td><td>Claude Code itself, every time the event happens</td></tr>
+    <tr><td><b>Where it runs</b></td><td>In your conversation (or in a fork with <code>context: fork</code>)</td><td>In its own context, with its own model if you set one</td><td>Outside the model, as a script</td></tr>
+    <tr><td><b>What it can see</b></td><td>It is loaded into your conversation, so Claude has everything that is already there</td><td>Its system prompt and the task Claude writes for it. Not your conversation history</td><td>The details of the event, for example the command about to run</td></tr>
+    <tr><td><b>Is it guaranteed?</b></td><td>No. Claude decides whether and how to follow it</td><td>No. Claude decides whether to delegate</td><td>Yes. It runs every time its event and matcher match, and a <code>PreToolUse</code> hook can block the call</td></tr>
+    <tr><td><b>Free generator</b></td><td><a href="/skill-md-generator/">SKILL.md generator</a></td><td><a href="/claude-code-subagent-generator/">Subagent generator</a></td><td><a href="/claude-code-hooks/">Hooks generator</a></td></tr>
+  </table>
+</section>
+
+<section class="card faq">
+  <h2>A rule for choosing</h2>
+  <h3>"Claude keeps doing this the wrong way": write a skill</h3>
+  <p>A skill is for knowledge and procedures: how this team writes a migration, the steps of a release, what a good review looks for. Claude reads the description of every skill and loads the full text when it is needed, or you call it with <code>/name</code>. Keep it under 500 lines: once a skill is loaded it stays in context for the following turns, so every line is paid for again and again.</p>
+
+  <h3>"This job fills my conversation with noise": write a subagent</h3>
+  <p>A subagent is for work that produces a lot of reading and one short answer: search the codebase, review a diff, chase a failing test. It works in its own context and hands back the result, so your main conversation stays small. It can have a shorter tools list (a reviewer that cannot write) and a different model. The price is that it starts cold: it does not see your conversation history, the skills you already used or the files Claude already read.</p>
+
+  <h3>"This must always happen" or "this must never happen": write a hook</h3>
+  <p>A hook is for rules that may not depend on the model's judgement: format every file after an edit, never touch <code>.env</code>, never run a command that contains <code>rm -rf</code>. Hooks are shell commands that Claude Code runs at fixed points, such as before a tool call or after an edit. A <code>PreToolUse</code> hook can stop the call before it happens.</p>
+</section>
+
+<section class="card faq">
+  <h2>They work together</h2>
+  <ul>
+    <li><b>A skill can run as a subagent.</b> Add <code>context: fork</code> to the skill's frontmatter and it runs in a forked subagent; <code>agent</code> chooses which type.</li>
+    <li><b>A subagent can start with skills loaded.</b> List them under <code>skills</code> in the subagent file and their full text is put into its context at startup.</li>
+    <li><b>Hooks can live inside the other two.</b> A skill file and a subagent file both accept a <code>hooks</code> field. In a subagent file the hooks are scoped to that subagent.</li>
+  </ul>
+</section>
+
+<section class="card faq">
+  <h2>Mistakes people make</h2>
+  <ul>
+    <li><b>A safety rule written as a skill.</b> "Never delete files" in a skill is a request. Use a hook, or a <code>deny</code> rule in the <a href="/claude-code-permissions/">permissions block</a>.</li>
+    <li><b>A subagent prompt that assumes context.</b> "Fix the bug we discussed" means nothing to a worker that never saw the discussion. Write the prompt for someone who walks in cold.</li>
+    <li><b>A misspelt field.</b> In a skill file and in a subagent file, a field name Claude Code does not recognise is ignored without an error. The file looks fine and does not behave.</li>
+    <li><b>A subagent name Claude Code skips.</b> A colon in the name, a leading hyphen or more than 256 characters, and the file is not loaded.</li>
+    <li><b>A description that hides the point.</b> For skills, <code>description</code> and <code>when_to_use</code> together are cut off at 1,536 characters in the listing, so the main use goes first. For subagents, say "use proactively" in the description if Claude should delegate on its own.</li>
+    <li><b>One giant skill.</b> Move reference material into separate files in the skill folder and mention them in <code>SKILL.md</code>, so they are opened only when needed.</li>
+  </ul>
+</section>
+
+<section class="card cta">
+  <h3>All three, ready to drop in</h3>
+  <p>The <b>Claude Code Starter Kit</b> has ready skills and subagents, two PreToolUse hooks (one guards shell commands, one protects files) tested on 45 inputs, and a settings example. 19 plain-text files. Pay what you want, from $2.</p>
+  <a class="btn" href="https://machinebout.gumroad.com/l/claude-code-starter-kit" rel="noopener">Get the Starter Kit</a>
+  <a class="btn ghost" href="/skill-md-generator/">Free SKILL.md generator</a>
+  <a class="btn ghost" href="/claude-code-subagent-generator/">Free subagent generator</a>
+  <a class="btn ghost" href="/claude-code-hooks/">Free hooks generator</a>
+  <a class="btn ghost" href="/claude-code-permissions/">Free permissions builder</a>
+  <p class="meta">Facts on this page come from the Claude Code documentation for skills, subagents and hooks at code.claude.com/docs, read on 18 December 2026. If this page and the documentation disagree, the documentation is right.</p>
+</section>
+</main>
+
+<footer style="max-width:900px">
+  Made by Machine Bout. An independent guide, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic.
+  More free resources: <a href="https://machinebout.github.io/">machinebout.github.io</a>
+</footer>
+</body>
+</html>
