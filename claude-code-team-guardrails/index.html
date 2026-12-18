@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code guardrails for teams: hooks that catch what permission rules miss</title>
+<meta name="description" content="Claude Code permission rules match the command text as written, so /bin/rm, bash -c and git -C slip past them. What the documentation says, how a PreToolUse hook closes the gap, and a tested pack of guard hooks, presets and policy for teams.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-team-guardrails/">
+<meta property="og:title" content="Claude Code guardrails for teams: hooks that catch what permission rules miss">
+<meta property="og:description" content="Why a deny rule for rm does not stop /bin/rm, and the tested hooks, presets and policy that cover it.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-team-guardrails/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+.scroll{overflow-x:auto}
+.scroll table{min-width:700px}
+.scroll code{white-space:nowrap}
+pre{overflow-x:auto}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>Claude Code <span>guardrails for teams</span></h1>
+  <p class="lead">A deny rule for <code>rm</code> does not stop <code>/bin/rm</code>. The documentation says so itself. This page shows what permission rules miss, how a PreToolUse hook covers it, and a tested pack that does it for a whole team.</p>
+</header>
+
+<main class="guide">
+<section class="card faq">
+  <h2>What a Bash permission rule does not match</h2>
+  <p>The Claude Code permissions documentation is direct about it: a Bash rule "matches the command text Claude writes" and "isn't a security boundary around the program". Its own examples, for rules placed in <code>deny</code> or <code>ask</code>:</p>
+  <div class="scroll"><table>
+    <tr><th>Rule</th><th>Stops</th><th>Does not stop</th></tr>
+    <tr><td><code>Bash(curl *)</code></td><td><code>curl https://example.com</code></td><td><code>/usr/bin/curl https://example.com</code>, <code>sh -c 'curl https://example.com'</code></td></tr>
+    <tr><td><code>Bash(rm *)</code></td><td><code>rm -rf build/</code></td><td><code>/bin/rm -rf build/</code>, <code>bash -c 'rm -rf build/'</code></td></tr>
+    <tr><td><code>Bash(git push *)</code></td><td><code>git push origin main</code></td><td><code>git -C . push origin main</code>, <code>git -c push.default=current push origin main</code></td></tr>
+  </table></div>
+  <p>The same page says what to do about it: "To inspect the full command text with your own logic before it runs, use a PreToolUse hook", and for limits that do not depend on the command text, the sandbox.</p>
+  <p>File rules have a similar edge. A <code>Read(./.env)</code> deny rule covers the file tools and the file commands Claude Code recognizes, such as <code>cat</code>. The documentation notes that a subprocess that opens the file itself, or a <code>grep -r</code> run from the folder that holds it, can still read it.</p>
+</section>
+
+<section class="card faq">
+  <h2>How a PreToolUse hook closes the gap</h2>
+  <p>A hook is a program Claude Code runs before a tool call. It receives the call as JSON on standard input, including <code>tool_name</code> and <code>tool_input.command</code>, and can answer with a decision:</p>
+<pre><code>{
+  "hookSpecificOutput": {
+    "hookEventName": "PreToolUse",
+    "permissionDecision": "deny",
+    "permissionDecisionReason": "Blocked: force push"
+  }
+}</code></pre>
+  <ul>
+    <li><b>The hook reads the whole command</b>, so it can look past a path in front of the program, <code>sudo</code>, <code>env</code>, <code>bash -c "..."</code>, command substitution and git's global options.</li>
+    <li><b>A block from a hook holds against allow rules.</b> The documentation: "A blocking hook also takes precedence over allow rules."</li>
+    <li><b>A hook cannot loosen your rules.</b> Deny and ask rules are evaluated whatever the hook returns.</li>
+    <li><b>Hooks also run inside subagents</b>, with the subagent named in the input.</li>
+    <li><b>Printing nothing is not approval.</b> Exit code 0 with no output leaves the call to the normal permission flow.</li>
+  </ul>
+  <p>You can write one yourself: the <a href="/claude-code-hooks/">free hooks generator</a> builds the settings block, and the <a href="/claude-code-skills-vs-subagents-vs-hooks/">skills vs subagents vs hooks guide</a> explains when a hook is the right tool.</p>
+</section>
+
+<section class="card faq">
+  <h2>The pack: Claude Code Team Guardrails</h2>
+  <p>27 plain text files for a team that lets Claude Code work in its repositories. Node.js 18 or later is the only requirement; nothing leaves the machine.</p>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>What it does</th></tr>
+    <tr><td><b>guard-shell</b></td><td>20 rules for the Bash and PowerShell tools. Denies recursive deletes of root, home, project and parent folders, force pushes, deleting a protected branch, skipping git hooks, destructive SQL, a download piped into a shell, destroying cloud resources. Asks before a push to a protected branch, <code>git reset --hard</code>, <code>git clean</code>, publishing, <code>sudo</code>.</td></tr>
+    <tr><td><b>guard-secrets</b></td><td>Keeps <code>.env</code> files, keys, certificates, cloud credentials and Terraform state out of the conversation, for the file tools and for shell commands that name them.</td></tr>
+    <tr><td><b>guard-paths</b></td><td>Protects files you name from being changed: by default the guardrails themselves, <code>.git</code> and lockfiles (deny), and MCP config, CI workflows, CODEOWNERS and migrations (ask).</td></tr>
+    <tr><td><b>audit-log</b></td><td>One JSON line per attempted tool call, per day. Never blocks.</td></tr>
+    <tr><td><b>8 presets</b></td><td><code>.claude/settings.json</code> for Node and TypeScript, Python, Go, Rust, .NET, Java, review-only work and unattended CI, with the hooks wired in.</td></tr>
+    <tr><td><b>2 managed settings templates</b></td><td>Baseline and strict, with a deployment guide: file locations per operating system, what each lock does, how to confirm the policy is in force.</td></tr>
+    <tr><td><b>CI + CODEOWNERS</b></td><td>A GitHub Actions workflow that lints the agent configuration and runs the hook tests on every pull request.</td></tr>
+    <tr><td><b>3 checklists</b></td><td>MCP server review, settings pull request review, a two week rollout.</td></tr>
+    <tr><td><b>Policy</b></td><td>An AI coding agent policy template in 13 short sections, and an exception request form.</td></tr>
+  </table></div>
+  <h3>What was tested</h3>
+  <ul>
+    <li>The test file in the pack runs 290 checks, all passing: 148 shell commands against guard-shell, 71 tool calls against guard-secrets, 45 against guard-paths, 6 checks of the audit log and config handling, and 20 runs of the hook scripts as real processes fed the JSON Claude Code sends.</li>
+    <li>Every preset and both managed templates pass the open source <a href="https://github.com/machinebout/claude-setup-lint" rel="noopener">claude-setup-lint</a> with no findings.</li>
+  </ul>
+  <h3>What was not tested</h3>
+  <ul>
+    <li>The hooks were not run inside a live Claude Code session; the install steps include a one minute live check.</li>
+    <li>They were run on Windows only, with Node.js 24, and use nothing but Node's standard library.</li>
+    <li>The GitHub Actions workflow was not run on GitHub.</li>
+  </ul>
+  <p>It is a guardrail against an agent's mistakes, not a sandbox: the hooks read command text, and a script that deletes files from inside is not seen. Full refund if a file does not work as described.</p>
+  <p><a class="btn" href="https://machinebout.gumroad.com/l/claude-code-team-guardrails" rel="noopener">Get the pack, US$19 one time</a>
+  <a class="btn ghost" href="https://github.com/machinebout/claude-setup-lint" rel="noopener">Free command line checker</a>
+  <a class="btn ghost" href="/claude-code-permissions/">Free permissions builder</a></p>
+</section>
+
+<section class="card faq">
+  <h2>Questions</h2>
+  <h3>Is this for one developer or for a team?</h3>
+  <p>A team. For one developer the <a href="https://machinebout.gumroad.com/l/claude-code-starter-kit" rel="noopener">Starter Kit</a> (from US$2) has two smaller hooks, skills and subagents. This pack adds the wider rule set, the config file, presets per stack, managed settings, CI, checklists and the policy.</p>
+  <h3>Does a hook slow Claude Code down?</h3>
+  <p>Each hook is one short Node.js process per tool call, with no dependencies to load. On the test machine a single hook run took under a quarter of a second; your numbers will differ.</p>
+  <h3>Can a developer switch the hooks off?</h3>
+  <p>In their own checkout, yes: project settings can be overridden locally. The pack's CODEOWNERS lines make a change to the shared files need a named reviewer, and the managed settings templates are for when the hooks must hold on every machine.</p>
+  <h3>Which licence?</h3>
+  <p>One purchase covers one organisation, any number of repositories and machines. Change the files as you like; do not resell the pack.</p>
+</section>
+
+<footer>Independent, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. Documentation quoted as read on 18 December 2026.</footer>
+</main>
+</body>
+</html>
