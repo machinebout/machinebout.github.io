@@ -116,7 +116,7 @@ pre{overflow-x:auto}
     <tr><td><b>guard-shell</b></td><td>20 rules for the Bash and PowerShell tools. Denies recursive deletes of root, home, project and parent folders, force pushes, deleting a protected branch, skipping git hooks, destructive SQL, a download piped into a shell, destroying cloud resources. Asks before a push to a protected branch, <code>git reset --hard</code>, <code>git clean</code>, publishing, <code>sudo</code>.</td></tr>
     <tr><td><b>guard-secrets</b></td><td>Keeps <code>.env</code> files, keys, certificates, cloud credentials and Terraform state out of the conversation, for the file tools and for shell commands that name them.</td></tr>
     <tr><td><b>guard-paths</b></td><td>Protects files you name from being changed: by default the guardrails themselves, <code>.git</code> and lockfiles (deny), and MCP config, CI workflows, CODEOWNERS and migrations (ask).</td></tr>
-    <tr><td><b>audit-log</b></td><td>One JSON line per attempted tool call, per day. Never blocks.</td></tr>
+    <tr><td><b>audit-log</b></td><td>One JSON line per tool call that reaches the hooks, per day. Never blocks.</td></tr>
     <tr><td><b>8 presets</b></td><td><code>.claude/settings.json</code> for Node and TypeScript, Python, Go, Rust, .NET, Java, review-only work and unattended CI, with the hooks wired in.</td></tr>
     <tr><td><b>2 managed settings templates</b></td><td>Baseline and strict, with a deployment guide: file locations per operating system, what each lock does, how to confirm the policy is in force.</td></tr>
     <tr><td><b>CI + CODEOWNERS</b></td><td>A GitHub Actions workflow that lints the agent configuration and runs the hook tests on every pull request.</td></tr>
@@ -127,10 +127,11 @@ pre{overflow-x:auto}
   <ul>
     <li>The test file in the pack runs 290 checks, all passing: 148 shell commands against guard-shell, 71 tool calls against guard-secrets, 45 against guard-paths, 6 checks of the audit log and config handling, and 20 runs of the hook scripts as real processes fed the JSON Claude Code sends.</li>
     <li>Every preset and both managed templates pass the open source <a href="https://github.com/machinebout/claude-setup-lint" rel="noopener">claude-setup-lint</a> with no findings.</li>
+    <li>Live session, 18 December 2026: the pack was installed from the zip by its own README steps into an empty folder and run in a real Claude Code session (version 2.1.337, Windows 10, headless). A force push was refused by guard-shell, a shell read and a Grep of <code>.env</code> were refused by guard-secrets, a write to <code>package-lock.json</code> was refused by guard-paths, an ordinary file write went through, and the audit log recorded each of those calls. A Read of <code>.env</code> was refused by the preset's own deny rule before any hook ran, so that call is not in the log.</li>
   </ul>
   <h3>What was not tested</h3>
   <ul>
-    <li>The hooks were not run inside a live Claude Code session; the install steps include a one minute live check.</li>
+    <li>The ask rules in a live session (a headless run has nobody to ask), and only some of the deny rules were exercised live; the install steps include a one minute check of your own.</li>
     <li>They were run on Windows only, with Node.js 24, and use nothing but Node's standard library.</li>
     <li>The GitHub Actions workflow was not run on GitHub.</li>
   </ul>
