@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code skill not loading or not triggering? 10 causes and fixes</title>
+<meta name="description" content="Your SKILL.md is not in the / menu, or Claude never uses the skill? Ten reasons a Claude Code skill does not load or trigger, from frontmatter not on line 1 and broken YAML to cut short descriptions and the listing budget.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-skill-not-loading/">
+<meta property="og:title" content="Claude Code skill not loading or not triggering? 10 causes">
+<meta property="og:description" content="Wrong folder, frontmatter not on line 1, broken YAML, a description cut short, the listing budget, name clashes and more.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-skill-not-loading/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+pre{overflow-x:auto}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>Claude Code skill <span>not loading?</span></h1>
+  <p class="lead">A skill that is missing from the <code>/</code> menu, or that Claude never picks on its own, is almost always one of these ten causes. Check them in this order. Facts are from the official skills reference as of December 2026.</p>
+</header>
+
+<main class="guide">
+<section class="card faq">
+  <h2>First: does Claude Code see it?</h2>
+  <ul>
+    <li><code>/skills</code> lists the skills that loaded. Asking "What skills are available?" shows what Claude can match against.</li>
+    <li>Type <code>/skill-name</code> at the start of a message. If that works but Claude never uses the skill on its own, go to causes 6 to 9.</li>
+    <li><code>claude --debug</code> logs parse errors, refused names (search for <code>[names]</code>) and a warning when the skill listing is over its budget.</li>
+  </ul>
+</section>
+
+<section class="card faq">
+  <h2>1. The file is not in a skill folder</h2>
+  <p>Each skill is a folder with a <code>SKILL.md</code> inside: <code>.claude/skills/&lt;skill-name&gt;/SKILL.md</code> for the project, <code>~/.claude/skills/&lt;skill-name&gt;/SKILL.md</code> for all your projects, or <code>skills/&lt;skill-name&gt;/SKILL.md</code> in a plugin. The folder name is also the command: <code>.claude/skills/deploy/</code> gives <code>/deploy</code>.</p>
+</section>
+
+<section class="card faq">
+  <h2>2. It was added during the session</h2>
+  <p>Changes under <code>~/.claude/skills/</code> and the project's <code>.claude/skills/</code> are picked up in the running session. If a new skill does not appear, run <code>/reload-skills</code>. A renamed folder or a changed <code>name:</code> may need a restart. Skills in a nested <code>&lt;subdir&gt;/.claude/skills/</code> load only the first time Claude reads or edits a file in that subfolder.</p>
+</section>
+
+<section class="card faq">
+  <h2>3. The frontmatter does not start on line 1</h2>
+  <p>The opening <code>---</code> must be the first line of the file. Otherwise Claude Code treats the whole file, markers included, as the skill's content, and your description is not read as a description.</p>
+<pre><code>---
+name: deploy
+description: Deploy the app to staging or production. Use when the user asks to ship, release or deploy.
+disable-model-invocation: true
+---
+Deploy to $ARGUMENTS ...</code></pre>
+</section>
+
+<section class="card faq">
+  <h2>4. The YAML does not parse</h2>
+  <p>With broken YAML the skill still loads, but with no fields set: <code>/skill-name</code> works, yet Claude cannot match your request against the description. <code>claude plugin validate .claude/skills</code> (or <code>~/.claude/skills</code>) finds every <code>SKILL.md</code> whose frontmatter does not parse (Claude Code 2.1.233 or later). A field Claude Code does not know is ignored without an error, so check spelling too.</p>
+</section>
+
+<section class="card faq">
+  <h2>5. Claude Code refused the name</h2>
+  <p>A <code>name</code> with a zero width space, a control character, <code>&lt;</code> or <code>&gt;</code> is refused, and then <code>/skill-name</code> is not recognized either. The debug log says so under <code>[names]</code>.</p>
+</section>
+
+<section class="card faq">
+  <h2>6. Manual only, or hidden, on purpose</h2>
+  <p><code>disable-model-invocation: true</code> stops Claude from loading the skill by itself (you run it with <code>/name</code>). <code>user-invocable: false</code> does the opposite: hidden from the <code>/</code> menu, and typing <code>/name</code> does not run it. A copied skill may carry one of these.</p>
+</section>
+
+<section class="card faq">
+  <h2>7. The description does not say when to use it</h2>
+  <p>Claude picks a skill from its description. Put the key use case first and use the words people actually type. Without a <code>description</code>, Claude Code uses the first non empty line of the content, which is rarely a good trigger. The combined <code>description</code> and <code>when_to_use</code> text is cut at 1,536 characters in the listing.</p>
+</section>
+
+<section class="card faq">
+  <h2>8. You have so many skills that its description was dropped</h2>
+  <p>The listing of all skills has a budget of about 1% of the model's context window. Every name stays, but when the listing overflows, Claude Code drops descriptions, starting with the skills you use least, and then Claude has no keywords to match. <code>/doctor</code> estimates the listing cost, <code>/skill-doctor</code> finds unused skills, and <code>skillListingBudgetFraction</code> (for example <code>0.02</code>) raises the budget.</p>
+</section>
+
+<section class="card faq">
+  <h2>9. A skill with the same name elsewhere wins</h2>
+  <p>On a name clash, enterprise beats personal and personal beats project: with <code>deploy</code> in both <code>~/.claude/skills/</code> and the project, <code>/deploy</code> runs your personal one. Plugin skills do not clash, because they are named <code>/plugin-name:skill-name</code>.</p>
+</section>
+
+<section class="card faq">
+  <h2>10. <code>paths</code> does not match, or a deny rule blocks skills</h2>
+  <p>A skill with a <code>paths</code> field activates only for files that match its patterns, which are relative to your primary working directory. And a <code>Skill</code> deny rule in your permissions turns skills off entirely: check <code>/permissions</code>.</p>
+</section>
+
+<section class="card">
+  <h2>Catch these while you type</h2>
+  <p><b>Claude Code Setup Lint</b> is a free extension for VS Code, Cursor and VSCodium. In <code>SKILL.md</code> files it marks unclosed frontmatter, an empty or too long description and declared arguments that are never used. It also checks settings, permission rules, hooks, subagents and <code>.mcp.json</code>, locally, sending nothing anywhere.</p>
+  <p><a class="btn" href="https://github.com/machinebout/claude-setup-lint/tree/main/vscode" rel="noopener">Get the free extension</a>
+  <a class="btn ghost" href="/skill-md-generator/">SKILL.md generator</a></p>
+</section>
+
+<section class="card">
+  <h2>Or have the whole setup checked</h2>
+  <p>Send a repository and get a pull request back within 3 days: skills, subagents and config fixed, permission rules for your stack, a tested guard hook against dangerous commands, a CLAUDE.md written from your code and a report of every finding. US$49 per repository, full refund if it is late or not as described.</p>
+  <p><a class="btn" href="/claude-code-setup-audit/">See the setup audit</a>
+  <a class="btn ghost" href="/claude-code-subagent-not-showing-up/">Subagent not showing up?</a>
+  <a class="btn ghost" href="/claude-code-hook-not-running/">Hook not running?</a></p>
+</section>
+
+<footer>Independent, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. Source: the skills reference at code.claude.com, read on 19 December 2026.</footer>
+</main>
+</body>
+</html>
