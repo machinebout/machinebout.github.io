@@ -1,6 +1,7 @@
 https://machinebout.github.io/
 https://machinebout.github.io/claude-md-generator/
 https://machinebout.github.io/claude-code-permissions/
+https://machinebout.github.io/claude-code-settings-json-validator/
 https://machinebout.github.io/claude-code-hooks/
 https://machinebout.github.io/skill-md-generator/
 https://machinebout.github.io/claude-code-subagent-generator/

@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Code settings.json validator: check permissions and hooks in your browser</title>
+<meta name="description" content="Paste .claude/settings.json and see the permission rules Claude Code skips and the hooks that never run: misspelled events, handlers outside a matcher group, matcher arrays. Free, runs locally.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-settings-json-validator/">
+<meta property="og:title" content="Claude Code settings.json validator">
+<meta property="og:description" content="Find the permission rules and hooks that silently do nothing. Free, nothing leaves your browser.">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}header,main,footer{max-width:980px;margin:0 auto;padding:0 20px}header{padding-top:34px}
+h1{font-size:32px;line-height:1.15;margin:0 0 10px}h1 span{color:var(--accent)}.lead{color:var(--muted);margin:0 0 8px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin:18px 0}
+textarea{width:100%;min-height:300px;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:10px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;resize:vertical}
+.btn{display:inline-block;background:var(--accent);color:#1b1410;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;margin:10px 8px 0 0}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+ul.res{list-style:none;padding:0;margin:0}ul.res li{border-left:4px solid var(--line);padding:6px 10px;margin:6px 0;background:#1c1a17;overflow-wrap:break-word}
+li.bad{border-color:var(--bad)!important}li.warn{border-color:var(--warn)!important}li.ok{border-color:var(--ok)!important}
+.tag{font-size:12px;font-weight:700;margin-right:6px}.bad .tag{color:var(--bad)}.warn .tag{color:var(--warn)}.ok .tag{color:var(--ok)}
+code{font-family:Consolas,"Cascadia Mono",Menlo,monospace;font-size:.92em;background:#151311;padding:1px 4px;border-radius:4px}
+.sum{color:var(--muted);margin:0 0 8px}footer{color:var(--muted);font-size:14px;padding-bottom:30px}
+@media(max-width:700px){h1{font-size:26px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Claude Code <span>settings.json</span> validator</h1>
+  <p class="lead">Paste <code>.claude/settings.json</code> (or <code>settings.local.json</code>, or <code>~/.claude/settings.json</code>). It shows the permission rules Claude Code skips or never matches, and the hooks that never run. Everything runs in your browser; nothing is sent anywhere.</p>
+</header>
+<main>
+<section class="card">
+  <h2>Your settings.json</h2>
+  <textarea id="src" spellcheck="false" aria-label="settings.json content"></textarea>
+  <button class="btn" id="go">Check it</button><button class="btn ghost" id="ex">Load a broken example</button>
+  <label style="color:var(--muted);font-size:14px;margin-left:4px"><input type="checkbox" id="user"> this is my user settings file (~/.claude/settings.json)</label>
+</section>
+<section class="card" id="out" hidden>
+  <h2>Result</h2>
+  <p class="sum" id="sum"></p>
+  <ul class="res" id="list"></ul>
+</section>
+<section class="card">
+  <h2>What it checks</h2>
+  <p><b>Hooks:</b> an event name Claude Code does not know (<code>PreToolUSE</code>), with the closest real one; a handler placed straight under its event instead of inside a matcher group's <code>"hooks"</code> list; a matcher group with no <code>"hooks"</code> list; a <code>matcher</code> written as an array or with a lower case tool name; <code>mcpServers</code> in settings.json, which never reads it.</p>
+  <p><b>Permission rules:</b> paths on <code>Write</code>, <code>Grep</code> or <code>Glob</code> (use <code>Edit</code> or <code>Read</code>), <code>:*</code> anywhere but the end of a Bash rule, wildcards in an allow rule's tool name, allow rules wider than they look, Windows paths, <code>WebFetch</code> rules without <code>domain:</code>.</p>
+  <p>The rules come from the official Claude Code documentation (hooks reference, permissions, Debug your configuration), read in December 2026. It is the same rule set as the open source command line tool <a href="https://github.com/machinebout/claude-setup-lint">claude-setup-lint</a> (MIT), which also runs as a GitHub Action and an MCP server. It checks the file's shape and rules; it does not run your hook scripts.</p>
+</section>
+<section class="card">
+  <h2>Catch these while you type</h2>
+  <p><b>Claude Code Setup Lint</b>, a free extension for VS Code, underlines the same mistakes in the editor and fixes several in one click (wrap a bare hook handler, rename a misspelled event, <code>servers</code> to <code>mcpServers</code>).</p>
+  <a class="btn" href="https://github.com/machinebout/claude-setup-lint/tree/main/vscode" rel="noopener">Get the free extension</a>
+  <a class="btn ghost" href="/claude-code-hook-not-running/">Hook not running? 9 causes</a>
+  <a class="btn ghost" href="/claude-code-permission-rule-not-working/">Permission rule not working?</a>
+</section>
+<section class="card">
+  <h2>Want it done for you?</h2>
+  <p><b>Setup audit, US$49 per repository:</b> a pull request with the fixed config, permission rules for your stack, a tested guard hook and a CLAUDE.md from your real code, within 3 days or a full refund. <a href="/claude-code-setup-audit/">See a real sample</a>. Or set it up yourself with the <a href="/claude-code-team-guardrails/">Team Guardrails pack, US$19</a>: tested hooks, presets for 6 stacks and a CI check.</p>
+</section>
+</main>
+<footer><p><a href="/">Machine Bout</a> &middot; <a href="/claude-code-troubleshooting/">All Claude Code troubleshooting guides</a> &middot; Not affiliated with Anthropic. Claude and Claude Code are trademarks of Anthropic.</p></footer>
+<script>
+var MODS = {}, CACHE = {};
+MODS['./hooks.js'] = function (module, exports, require) {
+// Hook checks for .claude/settings.json (same rules as the VS Code extension).
+// Sources: code.claude.com/docs/en/hooks.md ("Configuration": three levels of nesting; event list; matcher table)
+// and debug-your-config.md ("Check hooks", "Check common causes"), read 19 and 20 December 2026.
+"use strict";
+
+var HOOK_EVENTS = ["SessionStart", "Setup", "UserPromptSubmit", "UserPromptExpansion", "PreSkillShellCommand", "PreToolUse",
+  "PermissionRequest", "PermissionDenied", "PostToolUse", "PostToolUseFailure", "PostToolBatch", "Notification",
+  "MessageDisplay", "SubagentStart", "SubagentStop", "TaskCreated", "TaskCompleted", "Stop", "StopFailure", "Interrupt",
+  "TeammateIdle", "InstructionsLoaded", "ConfigChange", "CwdChanged", "DirectoryAdded", "FileChanged", "WorktreeCreate",
+  "WorktreeRemove", "PreCompact", "PostCompact", "PreModelSwitch", "PostModelSwitch", "Elicitation", "ElicitationResult",
+  "SessionEnd"];
+var TOOL_NAMES = ["Bash", "Edit", "Write", "Read", "Glob", "Grep", "WebFetch", "WebSearch", "NotebookEdit", "Agent", "Task", "MultiEdit", "PowerShell"];
+var STOPS_FILE = ["PreToolUse", "PermissionRequest", "PreSkillShellCommand"];
+
+function escRe(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+function nthLine(text, re, n) {
+  var lines = text.split("\n"), seen = 0;
+  for (var i = 0; i < lines.length; i++) if (re.test(lines[i])) { if (seen === n) return i + 1; seen++; }
+  return 0;
+}
+function editDistance(a, b) {
+  var prev = [], cur, i, j;
+  for (j = 0; j <= b.length; j++) prev[j] = j;
+  for (i = 1; i <= a.length; i++) {
+    cur = [i];
+    for (j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function closestEvent(name) {
+  var low = name.toLowerCase(), best = null, bestD = 3;
+  for (var i = 0; i < HOOK_EVENTS.length; i++) {
+    if (HOOK_EVENTS[i].toLowerCase() === low) return HOOK_EVENTS[i];
+    var d = editDistance(low, HOOK_EVENTS[i].toLowerCase());
+    if (d < bestD) { bestD = d; best = HOOK_EVENTS[i]; }
+  }
+  return best;
+}
+
+function check(text) {
+  var obj, out = [], arrays = 0;
+  try { obj = JSON.parse(text); } catch (e) { return []; }
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return [];
+  function add(level, code, line, t) { var f = {level: level, code: code, text: t}; if (line) f.line = line; out.push(f); }
+  if (obj.mcpServers !== undefined) {
+    add("warn", "settings-mcpservers", nthLine(text, /"mcpServers"\s*:/, 0),
+      "settings.json does not read an \"mcpServers\" key, so these servers never appear. Put project servers in .mcp.json at the repository root, or run claude mcp add --scope user.");
+  }
+  var hooks = obj.hooks;
+  if (!hooks || typeof hooks !== "object" || Array.isArray(hooks)) return out;
+  Object.keys(hooks).forEach(function (ev) {
+    if (HOOK_EVENTS.indexOf(ev) < 0) {
+      var near = closestEvent(ev);
+      add("bad", "hook-event", nthLine(text, new RegExp("\"" + escRe(ev) + "\"\\s*:"), 0),
+        JSON.stringify(ev) + ": not a hook event Claude Code knows, so these hooks never run." +
+        (near ? " Did you mean " + JSON.stringify(near) + "?" : " Event names are case sensitive."));
+    }
+    if (!Array.isArray(hooks[ev])) return;
+    hooks[ev].forEach(function (entry) {
+      if (!entry || typeof entry !== "object" || Array.isArray(entry)) return;
+      if (!Array.isArray(entry.hooks)) {
+        var evLine = nthLine(text, new RegExp("\"" + escRe(ev) + "\"\\s*:"), 0), at = evLine;
+        if (typeof entry.command === "string" || typeof entry.url === "string") {
+          var needle = JSON.stringify(typeof entry.command === "string" ? entry.command : entry.url), ls = text.split("\n");
+          for (var k = evLine; k < ls.length; k++) if (ls[k].indexOf(needle) >= 0) { at = k + 1; break; }
+        }
+        var bare = entry.type !== undefined || entry.command !== undefined || entry.url !== undefined;
+        add("bad", bare ? "hook-bare-handler" : "hook-no-handlers", at,
+          (bare ? "This " + ev + " entry is a hook handler placed directly under the event. " : "This " + ev + " entry has no \"hooks\" array. ") +
+          "Hooks have three levels: the event, then a matcher group, then a \"hooks\" array of handlers. As written it defines no handler, so nothing runs. " +
+          (bare ? "Wrap it: {\"matcher\": \"Bash\", \"hooks\": [ this object ]}; without a matcher it runs on every " + ev + "." : "Put the handlers in \"hooks\": [ ... ]."));
+        return;
+      }
+      var m = entry.matcher;
+      if (Array.isArray(m)) {
+        add("bad", "matcher-array", nthLine(text, /"matcher"\s*:\s*\[/, arrays++),
+          "\"matcher\" must be one string, not an array: use \"Edit|Write\" to match several tools. Claude Code reports the entry as an invalid setting" +
+          (STOPS_FILE.indexOf(ev) >= 0 ? ", and under " + ev + " none of this file's other hooks load either." : "."));
+      } else if (typeof m === "string") {
+        var badNames = m.split(/[|,]/).map(function (s) { return s.trim(); }).filter(function (s) {
+          return TOOL_NAMES.some(function (t) { return t !== s && t.toLowerCase() === s; });
+        });
+        if (badNames.length) {
+          var fix = badNames.map(function (s) { return TOOL_NAMES.filter(function (t) { return t.toLowerCase() === s; })[0]; });
+          add("warn", "matcher-case", nthLine(text, new RegExp("\"matcher\"\\s*:\\s*" + escRe(JSON.stringify(m))), 0),
+            "\"matcher\": " + JSON.stringify(m) + " matches nothing: matching is case sensitive and tool names are capitalized. Use " +
+            fix.map(function (x) { return JSON.stringify(x); }).join(", ") + ".");
+        }
+      }
+    });
+  });
+  return out;
+}
+
+module.exports = {check: check, events: HOOK_EVENTS, closestEvent: closestEvent};
+
+};
+MODS['./permissions.js'] = function (module, exports, require) {
+"use strict";
+// GENERATED by tools/build_lint.py from the checker of https://machinebout.github.io/claude-code-permissions/
+// Do not edit by hand: the web page and this module share one rule set.
+
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); }
+// ----- checker: one rule -> list of {lvl, msg}
+function check(rule, kind, scope) {
+  var o = [], m = /^([A-Za-z_*][\w*.-]*)(?:\((.*)\))?$/.exec(rule), tool, spec;
+  if (!m || (rule.indexOf("(") >= 0 && rule.slice(-1) !== ")")) {
+    return [{lvl: "bad", msg: "Malformed. A rule is <code>Tool</code> or <code>Tool(specifier)</code> and must end at the closing bracket."}];
+  }
+  tool = m[1]; spec = m[2];
+  if (spec === "") o.push({lvl: "bad", msg: "Empty brackets. Write the bare tool name to match every use of the tool."});
+  if (/^mcp__/.test(tool)) {
+    if (spec !== undefined) o.push({lvl: "bad", msg: "Claude Code skips any <code>mcp__</code> rule that has brackets when it loads a settings file."});
+    if (kind === "allow" && /\*/.test(tool) && !/^mcp__[^*_](?:[^*]*?)__/.test(tool)) o.push({lvl: "bad", msg: "Skipped as an allow rule: a wildcard is accepted only after a named server, as in <code>mcp__github__*</code>."});
+    return o;
+  }
+  if (/\*/.test(tool)) {
+    if (kind === "allow") o.push({lvl: "bad", msg: "Skipped: allow rules do not accept a wildcard in the tool name (except after <code>mcp__server__</code>)."});
+    return o;
+  }
+  if (spec === undefined) {
+    if (kind === "allow" && tool === "Bash") o.push({lvl: "warn", msg: "Allows every shell command without asking."});
+    if (kind === "deny") o.push({lvl: "ok", msg: "Removes the " + esc(tool) + " tool from the agent's context entirely."});
+    return o;
+  }
+  if (tool === "Write" || tool === "NotebookEdit" || tool === "MultiEdit") {
+    if (spec !== "*") o.push({lvl: "bad", msg: "Does nothing: paths are not matched for " + tool + ". Use <code>Edit(" + esc(spec) + ")</code>."});
+  } else if (tool === "Grep" || tool === "Glob") {
+    if (spec !== "*") o.push({lvl: "bad", msg: "Does nothing: paths are not matched for " + tool + ". Use <code>Read(" + esc(spec) + ")</code>."});
+  } else if (tool === "Bash" || tool === "PowerShell") {
+    if (/^command\s*:/.test(spec)) o.push({lvl: "bad", msg: "Ignored: the command text cannot be matched as a parameter. Write <code>" + tool + "(" + esc(spec.replace(/^command\s*:\s*/, "")) + ")</code>."});
+    var body = spec.replace(/:\*$/, " *");
+    if (/:\*/.test(body)) return o.concat([{lvl: "bad", msg: "<code>:*</code> only works at the very end of a rule. Here the colon is read as a literal character."}]);
+    var first = body.indexOf("*"), words = body.slice(0, first < 0 ? body.length : first).trim().split(/\s+/).filter(Boolean);
+    if (kind === "allow" && first >= 0) {
+      if (words.length === 0) o.push({lvl: "warn", msg: "The wildcard stands in for the program, so any program matches."});
+      else if (words.length === 1 && /\*\s*\S/.test(body)) o.push({lvl: "warn", msg: "Wildcard before the subcommand: this matches every <code>" + esc(words[0]) + "</code> subcommand and any option before it. Put the <code>*</code> after the subcommand."});
+      else if (words.length === 1 && /^(git|npm|pnpm|yarn|bun|docker|kubectl|gh|cargo|go|pip|python|python3|node|make|terraform|aws|gcloud|az)$/.test(words[0])) o.push({lvl: "warn", msg: "Allows every <code>" + esc(words[0]) + "</code> command. Name the subcommand, for example <code>Bash(" + esc(words[0]) + " " + (words[0] === "git" ? "commit" : "test") + " *)</code>."});
+      if (/^(npx|bunx|pnpm dlx|docker exec|docker run|direnv exec|devbox run|mise exec|sh -c|bash -c|env)$/.test(words.join(" "))) o.push({lvl: "warn", msg: "This runner executes whatever follows it, so the rule approves any command. Include the inner command, for example <code>Bash(devbox run npm test)</code>."});
+    }
+    if (first >= 0 && body.length > 1 && body.slice(-1) === "*" && body.slice(-2, -1) !== " " && /^[\w.-]+\*$/.test(body)) o.push({lvl: "warn", msg: "No space before <code>*</code>, so this also matches longer program names (<code>ls*</code> matches <code>lsof</code>). Write <code>" + tool + "(" + esc(body.slice(0, -1)) + " *)</code> unless you mean that."});
+    if (kind === "allow" && /^(curl|wget)\s+\S*(https?:|\/\/)/.test(body)) o.push({lvl: "warn", msg: "URL patterns in a Bash rule are fragile (options before the URL, another protocol or a redirect all get past). Prefer <code>WebFetch(domain:...)</code>."});
+  } else if (tool === "Read" || tool === "Edit") {
+    if (/^(file_path|path)\s*:/.test(spec)) o.push({lvl: "bad", msg: "Ignored: write the path itself, as in <code>" + tool + "(./path)</code>."});
+    else if (/^\/(Users|home|root|etc|var|tmp|opt|usr|mnt|private|[a-zA-Z]\/)/.test(spec) && !/^\/\//.test(spec)) o.push({lvl: "bad", msg: "One leading slash is not an absolute path: it anchors at " + (scope === "user" ? "<code>~/.claude</code>" : "the project folder") + ". Write <code>" + tool + "(/" + esc(spec) + ")</code>."});
+    else if (/^[A-Za-z]:[\\\/]/.test(spec)) o.push({lvl: "bad", msg: "Windows paths are matched in POSIX form. Write <code>" + tool + "(//" + esc(spec.charAt(0).toLowerCase() + "/" + spec.slice(3).replace(/\\/g, "/")) + ")</code>."});
+    else if (/^\/[^\/]/.test(spec) && scope === "user") o.push({lvl: "warn", msg: "In user settings a single leading slash anchors at <code>~/.claude</code>, not at your projects. Use <code>**/" + esc(spec.slice(1)) + "</code>, <code>~/...</code> or <code>//...</code>."});
+    else if (kind === "allow" && /^[^\/.~*][^\/]*\/\*\*$/.test(spec)) o.push({lvl: "ok", msg: "As an allow rule this matches only <code>" + esc(spec.slice(0, -3)) + "</code> in the current directory. For any depth write <code>**/" + esc(spec) + "</code>."});
+    if (tool === "Read" && kind === "allow" && spec === "*") o.push({lvl: "ok", msg: "Adds nothing: reads inside the working directory are already allowed."});
+  } else if (tool === "WebFetch") {
+    if (/^url\s*:/.test(spec)) o.push({lvl: "bad", msg: "Ignored: use <code>WebFetch(domain:host)</code>."});
+    else if (!/^domain\s*:/.test(spec)) o.push({lvl: "bad", msg: "WebFetch rules need the <code>domain:</code> prefix, as in <code>WebFetch(domain:example.com)</code>."});
+    else {
+      var d = spec.replace(/^domain\s*:\s*/, "");
+      if (/[\/:]/.test(d)) o.push({lvl: "bad", msg: "Only the host name is matched. Remove the protocol and path: <code>WebFetch(domain:" + esc(d.replace(/^[a-z]+:\/\//, "").split("/")[0]) + ")</code>."});
+      else if (/^\*\./.test(d)) o.push({lvl: "ok", msg: "Matches subdomains at any depth but not <code>" + esc(d.slice(2)) + "</code> itself. Add a second rule for the bare domain if you need it."});
+    }
+  }
+  return o;
+}
+
+function plain(html) { return String(html).replace(/<\/?code>/g, "`").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&"); }
+
+// text: the content of a settings.json file. scope: "project" (default) or "user".
+function checkSettings(text, scope) {
+  var n = [];
+  function add(level, code, t) { n.push({level: level, code: code, text: t}); }
+  var raw = String(text || "");
+  if (raw.charCodeAt(0) === 65279) raw = raw.slice(1);
+  var doc;
+  try { doc = JSON.parse(raw); } catch (e) { add("bad", "json", "This is not valid JSON, so the file cannot be read. The parser says: " + e.message); return n; }
+  if (doc === null || typeof doc !== "object" || Array.isArray(doc)) { add("bad", "root", "The top level must be an object."); return n; }
+  var P = doc.permissions;
+  if (P === undefined) { add("ok", "no-permissions", "No permissions block in this file."); return n; }
+  if (P === null || typeof P !== "object" || Array.isArray(P)) { add("bad", "permissions-type", "\"permissions\" must be an object with allow, ask and deny lists."); return n; }
+  var count = 0;
+  ["allow", "ask", "deny"].forEach(function (kind) {
+    var L = P[kind];
+    if (L === undefined) return;
+    if (!Array.isArray(L)) { add("bad", "list-type", "permissions." + kind + " must be a list of rule strings."); return; }
+    L.forEach(function (rule) {
+      if (typeof rule !== "string") { add("bad", "rule-type", "permissions." + kind + ": a rule must be a string, found " + JSON.stringify(rule) + "."); return; }
+      count++;
+      check(rule.trim(), kind, scope || "project").forEach(function (x) { add(x.lvl, "perm-" + kind, kind + " rule " + rule.trim() + ": " + plain(x.msg)); });
+    });
+  });
+  add("ok", "summary", count + (count === 1 ? " permission rule read." : " permission rules read."));
+  if (!n.some(function (x) { return x.level !== "ok"; })) add("ok", "clean", "No problems found by these checks.");
+  return n;
+}
+
+// Permission findings plus the hook checks of lib/hooks.js (misspelled events, matcher mistakes, handlers outside
+// a matcher group, mcpServers in settings).
+function checkAll(text, scope) {
+  var n = checkSettings(text, scope);
+  var raw = String(text || "");
+  if (raw.charCodeAt(0) === 65279) raw = raw.slice(1);
+  var h = require("./hooks.js").check(raw);
+  if (h.length) n = n.filter(function (x) { return x.code !== "clean"; }).concat(h);
+  return n;
+}
+
+module.exports = { check: checkAll, permissionsOnly: checkSettings, rule: check };
+
+};
+
+function req(n) { if (CACHE[n]) return CACHE[n].exports; var m = {exports: {}}; CACHE[n] = m; MODS[n](m, m.exports, req); return m.exports; }
+
+var perms = req("./permissions.js");
+var EXAMPLE = "{\n  \"permissions\": {\n    \"allow\": [\"Bash(npm run test:*)\", \"Write(src/**)\"],\n    \"deny\": [\"Read(./.env)\"]\n  },\n  \"hooks\": {\n    \"PreToolUSE\": [\n      {\"matcher\": \"Bash\", \"hooks\": [{\"type\": \"command\", \"command\": \"node .claude/hooks/guard.mjs\"}]}\n    ],\n    \"PostToolUse\": [\n      {\"type\": \"command\", \"command\": \"npx prettier --write .\"}\n    ],\n    \"Stop\": [\n      {\"matcher\": [\"Edit\", \"Write\"], \"hooks\": [{\"type\": \"command\", \"command\": \"echo done\"}]}\n    ]\n  }\n}";
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); }
+function run() {
+  var t = document.getElementById("src").value;
+  var f = perms.check(t, document.getElementById("user").checked ? "user" : "project");
+  var b = 0, w = 0;
+  f.forEach(function (x) { if (x.level === "bad") b++; if (x.level === "warn") w++; });
+  var order = {bad: 0, warn: 1, ok: 2};
+  f.sort(function (a, c) { return order[a.level] - order[c.level]; });
+  var label = {bad: "ERROR", warn: "CHECK", ok: "OK"};
+  document.getElementById("list").innerHTML = f.map(function (x) {
+    return '<li class="' + x.level + '"><span class="tag">' + label[x.level] + '</span>' + (x.line && x.level !== "ok" ? "line " + x.line + ": " : "") + esc(x.text).replace(/`([^`]+)`/g, "<code>$1</code>") + ' <span style="color:var(--muted);font-size:12px">[' + esc(x.code) + ']</span></li>';
+  }).join("");
+  document.getElementById("sum").textContent = b + (b === 1 ? " error, " : " errors, ") + w + (w === 1 ? " check." : " checks.") + (b + w === 0 ? " No problems found by these checks." : "");
+  document.getElementById("out").hidden = false;
+}
+document.getElementById("go").onclick = run;
+document.getElementById("ex").onclick = function () { document.getElementById("src").value = EXAMPLE; run(); };
+</script>
+</body>
+</html>
