@@ -172,6 +172,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
   <h2>How Claude Code hooks work</h2>
   <h3>What does the hooks block look like?</h3>
   <p>One <code>hooks</code> object. Each key is an event name. Each event holds a list of groups, and each group has an optional <code>matcher</code> and a list of handlers. If your file already has a <code>hooks</code> key, add new events next to the existing ones instead of replacing the whole object.</p>
+  <p>Hook not firing? See <a href="/claude-code-hook-not-running/">the 9 silent causes and how to check each one</a>.</p>
   <h3>Which events are used most?</h3>
   <table>
     <tr><th>Event</th><th>Fires</th><th>The matcher filters</th></tr>

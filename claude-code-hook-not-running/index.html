@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code hook not running? 9 silent causes and how to check each one</title>
+<meta name="description" content="Your PreToolUse or Stop hook never fires, or fires but does not block? The nine quiet reasons a Claude Code hook fails, from a misspelled event name to exit code 1, with all 35 documented hook events (December 2026).">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-hook-not-running/">
+<meta property="og:title" content="Claude Code hook not running? 9 silent causes">
+<meta property="og:description" content="Misspelled event names, ignored matchers, exit 1 instead of 2, timeouts in milliseconds and more, with all 35 hook events.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-hook-not-running/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+.scroll{overflow-x:auto}
+.scroll table{min-width:640px}
+pre{overflow-x:auto}
+img.shot{max-width:100%;height:auto;border:1px solid #333;border-radius:6px}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>Claude Code hook <span>not running?</span></h1>
+  <p class="lead">Claude Code does not warn you when a hook is set up wrong. It simply never runs, or it runs and does not block. These are the nine quiet causes, in the order worth checking, each with the exact fix. Facts are from the official hooks reference as of December 2026.</p>
+</header>
+
+<main class="guide">
+<section class="card faq">
+  <h2>First: is the hook loaded at all?</h2>
+  <p>Type <code>/hooks</code> in a Claude Code session. It opens a read only list of every hook Claude Code has loaded, with the file each one comes from. If yours is missing there, the cause is 1, 2 or 3 below. If it is listed but does nothing, look at 4 to 9. For the full story of one run, start a new session with <code>claude --debug</code>.</p>
+</section>
+
+<section class="card faq">
+  <h2>1. The event name is misspelled or has the wrong capital letters</h2>
+  <p>Event names are keys in the <code>hooks</code> object and must match exactly: <code>PreToolUse</code>, not <code>PreToolUSE</code>, <code>preToolUse</code> or <code>PreToolUseHook</code>. A hook under a name Claude Code does not know never runs. Compare your key with the table of all 35 events at the end of this page.</p>
+  <p><img class="shot" src="hook-typo.png" width="1280" height="641" alt="VS Code marks PreToolUSE as an error and offers the quick fix Rename PreToolUSE to PreToolUse" loading="lazy"></p>
+  <p>Screenshot: the free editor extension below marks the wrong name while you type and renames it in one click.</p>
+</section>
+
+<section class="card faq">
+  <h2>2. The hook is in a file that is not read in that place</h2>
+  <ul>
+    <li><code>~/.claude/settings.json</code>: all your projects, only on your machine.</li>
+    <li><code>.claude/settings.json</code>: this project, shared through the repository.</li>
+    <li><code>.claude/settings.local.json</code>: this project, only on your machine (not committed), so your teammates do not have the hook.</li>
+    <li>A plugin's <code>hooks/hooks.json</code>: only while the plugin is enabled.</li>
+    <li>Subagent frontmatter: only while that subagent runs. Skill frontmatter: only after the skill was invoked, and gone after <code>/clear</code> or <code>/resume</code>.</li>
+  </ul>
+</section>
+
+<section class="card faq">
+  <h2>3. The structure has one level too few</h2>
+  <p>The shape is event, then a list of matcher groups, then a <code>hooks</code> list of handlers, and each handler needs a <code>type</code>:</p>
+<pre><code>{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "node .claude/hooks/guard.mjs" }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+  <p>A handler placed directly under the event, or one without <code>"type"</code>, is a common copy and paste mistake. <code>type</code> is one of <code>command</code>, <code>http</code>, <code>mcp_tool</code>, <code>prompt</code> or <code>agent</code>.</p>
+</section>
+
+<section class="card faq">
+  <h2>4. A matcher on an event that has no matcher</h2>
+  <p>Events such as <code>UserPromptSubmit</code>, <code>Stop</code>, <code>PostToolBatch</code>, <code>TaskCreated</code> and <code>CwdChanged</code> have no matcher. The official reference says a <code>matcher</code> there "is silently ignored": the hook runs on every occurrence, not only the ones you meant. Filter inside your script instead.</p>
+</section>
+
+<section class="card faq">
+  <h2>5. The matcher matches more, or less, than you think</h2>
+  <p>A matcher made only of letters, digits, <code>_</code>, <code>-</code>, spaces, <code>,</code> and <code>|</code> is a list of exact names: <code>Edit|Write</code> matches exactly those two tools. Any other character turns it into an unanchored JavaScript regular expression: <code>Edit.*</code> also matches <code>NotebookEdit</code>. <code>"*"</code>, <code>""</code> or no matcher matches everything.</p>
+</section>
+
+<section class="card faq">
+  <h2>6. The script exits with 1, so nothing is blocked</h2>
+  <p>For <code>PreToolUse</code>, exit code <b>2</b> blocks the tool call and your stderr becomes the message. Exit code 1 (what most scripts use for an error) is a non blocking error: the action goes ahead. To enforce a rule, <code>exit 2</code>, or exit 0 and print a JSON decision.</p>
+</section>
+
+<section class="card faq">
+  <h2>7. Extra text on stdout hides your JSON</h2>
+  <p>If your hook answers with JSON, print nothing but the JSON object on stdout. A log line, a banner from your shell profile or a <code>console.log</code> before it keeps Claude Code from reading the object. Send logs to stderr. Note that Claude never sees stderr from a hook that exits 0.</p>
+</section>
+
+<section class="card faq">
+  <h2>8. The timeout is in seconds, not milliseconds</h2>
+  <p><code>"timeout": 5000</code> means 5000 seconds, not 5. The default for a command hook is 600 seconds (some events have shorter defaults, such as 30 seconds for <code>UserPromptSubmit</code>). A slow hook that hits its timeout is canceled.</p>
+</section>
+
+<section class="card faq">
+  <h2>9. The script path breaks on spaces or another working folder</h2>
+  <p>Hooks do not always run from the folder you expect. Point at the script with <code>${CLAUDE_PROJECT_DIR}</code> (or <code>${CLAUDE_PLUGIN_ROOT}</code> in a plugin). In the shell form, wrap the placeholder in double quotes; the reference recommends the exec form with <code>args</code> for any hook that uses a path placeholder.</p>
+</section>
+
+<section class="card">
+  <h2>Catch these while you type</h2>
+  <p><b>Claude Code Setup Lint</b> is a free extension for VS Code, Cursor and VSCodium. It marks misspelled hook events (with a one click rename), hook handlers without a <code>type</code>, broken <code>.mcp.json</code> files, permission rules that never match and subagents Claude Code skips, right in the editor. It runs locally and sends nothing anywhere.</p>
+  <p><a class="btn" href="https://github.com/machinebout/claude-setup-lint/tree/main/vscode" rel="noopener">Get the free extension</a>
+  <a class="btn ghost" href="/claude-code-hooks/">Hooks generator</a>
+  <a class="btn ghost" href="/claude-code-command-guard-tester/">Command guard tester</a></p>
+</section>
+
+<section class="card">
+  <h2>Or have the whole setup checked</h2>
+  <p>Send a repository and get a pull request back within 3 days: config fixed, permission rules for your stack, a tested guard hook against dangerous commands, a CLAUDE.md written from your code and a report of every finding. US$49 per repository, full refund if it is late or not as described.</p>
+  <p><a class="btn" href="/claude-code-setup-audit/">See the setup audit</a></p>
+</section>
+
+<section class="card">
+  <h2>All 35 hook events (December 2026)</h2>
+  <p>What each event's matcher filters on. Names are case sensitive.</p>
+  <div class="scroll"><table>
+<tr><th>Event</th><th>Matcher filters on</th></tr>
+<tr><td><code>SessionStart</code></td><td>how the session started: startup, resume, clear, compact, fork</td></tr>
+<tr><td><code>Setup</code></td><td>the CLI flag that triggered setup: init, maintenance</td></tr>
+<tr><td><code>UserPromptSubmit</code></td><td>no matcher: runs on every occurrence (a matcher here is ignored)</td></tr>
+<tr><td><code>UserPromptExpansion</code></td><td>command name</td></tr>
+<tr><td><code>PreSkillShellCommand</code></td><td>the tool that runs the command</td></tr>
+<tr><td><code>PreToolUse</code></td><td>tool name</td></tr>
+<tr><td><code>PermissionRequest</code></td><td>tool name</td></tr>
+<tr><td><code>PermissionDenied</code></td><td>tool name</td></tr>
+<tr><td><code>PostToolUse</code></td><td>tool name</td></tr>
+<tr><td><code>PostToolUseFailure</code></td><td>tool name</td></tr>
+<tr><td><code>PostToolBatch</code></td><td>no matcher: runs on every occurrence (a matcher here is ignored)</td></tr>
+<tr><td><code>Notification</code></td><td>notification type</td></tr>
+<tr><td><code>MessageDisplay</code></td><td>no matcher: runs on every occurrence (a matcher here is ignored)</td></tr>
+<tr><td><code>SubagentStart</code></td><td>agent type</td></tr>
+<tr><td><code>SubagentStop</code></td><td>agent type</td></tr>
+<tr><td><code>TaskCreated</code></td><td>no matcher: runs on every occurrence (a matcher here is ignored)</td></tr>
+<tr><td><code>TaskCompleted</code></td><td>no matcher: runs on every occurrence (a matcher here is ignored)</td></tr>
+<tr><td><code>Stop</code></td><td>no matcher: runs on every occurrence (a matcher here is ignored)</td></tr>
+<tr><td><code>StopFailure</code></td><td>error type</td></tr>
+<tr><td><code>Interrupt</code></td><td>interrupt source</td></tr>
+<tr><td><code>TeammateIdle</code></td><td>no matcher: runs on every occurrence (a matcher here is ignored)</td></tr>
+<tr><td><code>InstructionsLoaded</code></td><td>load reason</td></tr>
+<tr><td><code>ConfigChange</code></td><td>configuration source</td></tr>
+<tr><td><code>CwdChanged</code></td><td>no matcher: runs on every occurrence (a matcher here is ignored)</td></tr>
+<tr><td><code>DirectoryAdded</code></td><td>how the directory was added</td></tr>
+<tr><td><code>FileChanged</code></td><td>literal file names to watch</td></tr>
+<tr><td><code>WorktreeCreate</code></td><td>no matcher: runs on every occurrence (a matcher here is ignored)</td></tr>
+<tr><td><code>WorktreeRemove</code></td><td>no matcher: runs on every occurrence (a matcher here is ignored)</td></tr>
+<tr><td><code>PreCompact</code></td><td>what triggered compaction: manual, auto</td></tr>
+<tr><td><code>PostCompact</code></td><td>what triggered compaction: manual, auto</td></tr>
+<tr><td><code>PreModelSwitch</code></td><td>canonical model name</td></tr>
+<tr><td><code>PostModelSwitch</code></td><td>canonical model name</td></tr>
+<tr><td><code>Elicitation</code></td><td>MCP server name</td></tr>
+<tr><td><code>ElicitationResult</code></td><td>MCP server name</td></tr>
+<tr><td><code>SessionEnd</code></td><td>why the session ended</td></tr>
+  </table></div>
+</section>
+
+<footer>Independent, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. Source: the hooks reference at code.claude.com, read on 19 December 2026.</footer>
+</main>
+</body>
+</html>
