@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code plugin not loading or not showing up? 10 causes and fixes</title>
+<meta name="description" content="You installed a Claude Code plugin and its commands are missing? Ten causes, from a marketplace that was never added and a plugin enabled but not installed to a needed reload, namespaced skill names, local scope overrides and private repository credentials.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-plugin-not-loading/">
+<meta property="og:title" content="Claude Code plugin not loading? 10 causes and fixes">
+<meta property="og:description" content="Marketplace not added, enabled but not installed, reload needed, namespaced skills, scope overrides, private repositories and more.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-plugin-not-loading/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+pre{overflow-x:auto}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>Claude Code plugin <span>not loading?</span></h1>
+  <p class="lead">The plugin installed, or seemed to, but its commands, skills or servers are not there. These are the ten causes, in the order worth checking. Facts are from the official plugin documentation as of December 2026.</p>
+</header>
+
+<main class="guide">
+<section class="card faq">
+  <h2>First: what does Claude Code say?</h2>
+  <ul>
+    <li>The <b>Installed</b> tab in <code>/plugin</code> lists your plugins with their scope; the <b>Errors</b> tab gives the reason a plugin did not load.</li>
+    <li>In your shell, <code>claude plugin list</code> prints each plugin with its version, scope and status.</li>
+    <li>The install summary ends with <code>Plugin is now active.</code>, <code>Run /reload-plugins to apply.</code>, or a load error (<code>The plugin couldn't</code> / <code>Part of the plugin didn't load</code>).</li>
+  </ul>
+</section>
+
+<section class="card faq">
+  <h2>1. You are looking for the wrong command name</h2>
+  <p>Plugin skills are namespaced: they appear as <code>/&lt;plugin&gt;:&lt;skill&gt;</code>, for example <code>/commit-commands:commit</code>, not <code>/commit</code>. Type <code>/</code> followed by the plugin name.</p>
+</section>
+
+<section class="card faq">
+  <h2>2. It needs a reload</h2>
+  <p>A plugin installed from your shell, or an update, loads in a new session or after <code>/reload-plugins</code> in the open one. If the reload would invalidate the prompt cache, Claude Code warns and leaves the plugin pending; <code>/reload-plugins --force</code> activates it anyway.</p>
+</section>
+
+<section class="card faq">
+  <h2>3. The marketplace was never added</h2>
+  <p>Except for Anthropic's official marketplace, add the marketplace first: <code>/plugin marketplace add owner/repo</code>, then <code>/plugin install &lt;plugin&gt;@&lt;marketplace&gt;</code>. On a machine where nobody has opened an interactive session yet, even the official marketplace is not registered, so a setup script must run <code>claude plugin marketplace add anthropics/claude-plugins-official</code> before installing.</p>
+</section>
+
+<section class="card faq">
+  <h2>4. The marketplace address was read as something else</h2>
+  <p>A bare <code>name/name</code> is read as a GitHub repository, so start a local path with <code>./</code> or <code>../</code>. Write every URL with <code>https://</code> (or the <code>git@host:path</code> form): a bare <code>gitlab.example.com/group/repo.git</code> is taken as GitHub shorthand and rejected.</p>
+</section>
+
+<section class="card faq">
+  <h2>5. It is enabled for the project but not installed on your machine</h2>
+  <p>Installing at project scope writes the plugin into <code>.claude/settings.json</code>. Committing that turns it on for your teammates but does not download it. Each teammate runs <code>claude plugin install &lt;name&gt;@&lt;marketplace&gt; --scope project</code> once per clone.</p>
+</section>
+
+<section class="card faq">
+  <h2>6. A more specific scope turns it off</h2>
+  <p>Local beats project, and project beats user. "Disable for me" on a project plugin writes <code>false</code> into your <code>.claude/settings.local.json</code>, and that keeps it off for you in that repository even though the team file enables it.</p>
+</section>
+
+<section class="card faq">
+  <h2>7. The plugin starts turned off on purpose</h2>
+  <p>An author can ship a plugin with <code>defaultEnabled</code> off. It is installed but stays off until you run <code>claude plugin enable &lt;name&gt;</code> or switch it on in the Installed tab.</p>
+</section>
+
+<section class="card faq">
+  <h2>8. Its MCP server waits for settings</h2>
+  <p>If the summary says <code>Its bundled MCP server needs</code> ..., the server cannot start until you set its options: open the plugin in the Installed tab and choose <b>Configure</b>. A plugin's server must also start within the connection timeout; see <a href="/claude-code-mcp-server-not-connecting/">MCP server not connecting</a>.</p>
+</section>
+
+<section class="card faq">
+  <h2>9. A private repository needs credentials that never get asked for</h2>
+  <p>Claude Code clones a private marketplace with the git credentials already on your machine and never prompts. Over HTTPS your credential helper must already work (for example after <code>gh auth login</code>); over SSH the host must be in <code>known_hosts</code> and the key must work without a passphrase prompt. Otherwise the clone fails.</p>
+</section>
+
+<section class="card faq">
+  <h2>10. You ran it headless, or expected an update that is off</h2>
+  <p>In <code>claude -p</code>, <code>/plugin</code> is not available, but plugins you already installed do load; install from your shell with <code>claude plugin install</code>. Auto update is off by default for most third party marketplaces, so a fix the author pushed reaches you only after <code>claude plugin update &lt;plugin&gt;@&lt;marketplace&gt;</code> or <b>Update now</b>.</p>
+</section>
+
+<section class="card">
+  <h2>Building your own plugin?</h2>
+  <p>The free <b>Claude Code Setup Lint</b> checks plugin subagents, skills and <code>.mcp.json</code> while you type in VS Code, Cursor and VSCodium, and also runs as a command line tool, MCP server and GitHub Action. It runs locally and sends nothing anywhere.</p>
+  <p><a class="btn" href="https://github.com/machinebout/claude-setup-lint/tree/main/vscode" rel="noopener">Get the free extension</a>
+  <a class="btn ghost" href="/claude-code-skill-not-loading/">Skill not loading?</a></p>
+</section>
+
+<section class="card">
+  <h2>Or have the whole setup done</h2>
+  <p>Send a repository and get a pull request back within 3 days: config fixed, permission rules for your stack, a tested guard hook against dangerous commands, a CLAUDE.md written from your code and a report of every finding. US$49 per repository, full refund if it is late or not as described.</p>
+  <p><a class="btn" href="/claude-code-setup-audit/">See the setup audit</a>
+  <a class="btn ghost" href="/claude-code-settings-not-applied/">Settings not applied?</a></p>
+</section>
+
+<footer>Independent, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. Source: the plugin documentation at code.claude.com, read on 19 December 2026.</footer>
+</main>
+</body>
+</html>
