@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code "auto mode cannot determine the safety of" an action? What each auto mode block means</title>
+<meta name="description" content="Auto mode messages in Claude Code explained: cannot determine the safety of, temporarily unavailable (rate-limited, overloaded, timed out), Auto mode could not evaluate this action, gave no verdict, was not reviewed and did not run, classifier transcript exceeded context window, and a hook changed this call's input.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-auto-mode-cannot-determine-safety/">
+<meta property="og:title" content="Claude Code auto mode blocked an action? What each message means">
+<meta property="og:description" content="Cannot determine the safety, could not evaluate, no verdict, not reviewed and did not run: which to retry and which not.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-auto-mode-cannot-determine-safety/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+pre{overflow-x:auto;white-space:pre-wrap}
+@media (max-width:600px){p code,li code{overflow-wrap:anywhere}}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>Claude Code <span>auto mode blocked an action?</span></h1>
+  <p class="lead">In auto mode a classifier model checks each action before it runs. When that check has no usable answer, the action does not run, and the message tells you why. Most of these are not a judgment that your action is unsafe. Facts are from the official error reference as of December 2026.</p>
+</header>
+<!--topcta2-->
+<p class="topcta" style="box-sizing:border-box;width:calc(100% - 40px);max-width:900px;margin:0 auto 18px;padding:10px 14px;border:1px solid rgba(127,127,127,.35);border-radius:10px">Short on time? Send us the repository and get the whole Claude Code setup fixed in a pull request within 3 days: US$49, full refund if late. <a href="/claude-code-setup-audit/">See the setup audit</a>.</p>
+
+<main class="guide">
+<section class="card faq">
+  <h2>1. ... is temporarily unavailable, so auto mode cannot determine the safety of ...</h2>
+  <p>The classifier model could not be reached. The category in parentheses says why: <code>(rate-limited)</code>, <code>(overloaded)</code>, <code>(server error)</code>, <code>(timed out)</code> or <code>(connection failed)</code>. In an interactive session you may only see a dim <code>Not run &middot; auto mode's check had no usable answer</code> row; press <code>Ctrl+O</code> to read the message.</p>
+  <ul>
+    <li>Retry after a few seconds; Claude usually retries on its own. You do not need to change settings.</li>
+    <li>If <code>(timed out)</code> or <code>(connection failed)</code> keeps coming back, check your connection (see <a href="/claude-code-api-error-529-overloaded/#connect">Unable to connect to API</a>).</li>
+    <li>Still failing: carry on with read only work and come back to the action later.</li>
+    <li>On Amazon Bedrock, every retry failing: check that your account (IAM policy) may invoke the model the message names.</li>
+    <li>If it names the model you set in <code>CLAUDE_CODE_AUTO_MODE_MODEL</code>: make sure your API or cloud provider serves that model ID, or unset the variable to use the default classifier model.</li>
+  </ul>
+</section>
+
+<section class="card faq">
+  <h2>2. Auto mode could not evaluate this action and is blocking it for safety</h2>
+  <p>The classifier sent back an answer Claude Code could not read. Retry; it usually works the next time. For details, run <code>claude --debug</code> and repeat the action.</p>
+</section>
+
+<section class="card faq">
+  <h2>3. ... a safety check separate from auto mode blocked this request because of earlier conversation content</h2>
+  <p>This is not about your action. Something already in the conversation triggered a safety filter on the API when auto mode sent it to the classifier. <b>Retrying will not help</b>: the same content triggers it again. Switch to another permission mode so you can approve the action yourself, or start a fresh conversation without that content. These denials do not count toward auto mode's pause limits.</p>
+</section>
+
+<section class="card faq">
+  <h2>4. was not reviewed and did not run: the conversation is too long for auto mode's classifier</h2>
+  <p>Claude Code will try to compact the conversation before the next request; if that works, you do nothing and Claude can issue the action again. If you then see <code>gave no verdict (the conversation is too long for the check)</code> or <code>Auto mode classifier transcript exceeded context window</code>, run <code>/compact</code> yourself. If you turned auto-compact off, turn it back on.</p>
+</section>
+
+<section class="card faq">
+  <h2>5. Auto mode classifier transcript exceeded context window, falling back to manual approval</h2>
+  <p>Interactive: you get a normal permission prompt for that action; answer it, then <code>/compact</code> so later actions fit again. In a <code>claude -p</code> run with nobody to answer prompts, the action does not run unless a PermissionRequest hook allows it; a background subagent's action can fail with <code>Agent aborted: auto mode classifier transcript exceeded context window in headless mode</code> while the run keeps going.</p>
+</section>
+
+<section class="card faq">
+  <h2>6. The server-side auto mode classifier gave no verdict</h2>
+  <p>With server side review, an action with no verdict is denied; the message says whether one retry can help, and the spinner may show <code>Auto mode check unavailable</code> with a countdown (<code>Esc</code> interrupts). After ten responses in a row with no verdict, Claude stops: <code>Auto mode is unavailable &mdash; the server returned no safety verdict for the last 10 responses</code>. Send another message to try again (the count restarts), <code>/compact</code> if the reason is that the conversation is too long, or switch out of auto mode to approve actions yourself. If it keeps happening behind an LLM gateway or proxy, check that it does not cut short or rewrite streaming responses.</p>
+</section>
+
+<section class="card faq">
+  <h2>7. a hook changed this call's input after auto mode reviewed it</h2>
+  <p>A hook or mod changed the call's input after the server reviewed it, so the review no longer covers what would run; later calls in the same response can be denied with <code>another call in this response was changed after auto mode reviewed it</code>. Claude can issue the calls again for a fresh review. If Claude says auto mode could not check a call, turn off the hook or mod that changes inputs (<code>/hooks</code> lists hooks, <code>/plugin</code> shows active mods) or switch to Manual mode and approve it yourself.</p>
+</section>
+
+<section class="card faq">
+  <h2>Want fewer surprises from auto mode?</h2>
+  <p>Hard limits belong in deny rules or a <code>PreToolUse</code> hook, which apply in every mode. See <a href="/claude-code-auto-mode-turn-off/">how to switch or turn off auto mode</a>, <a href="/claude-code-permission-rule-not-working/">permission rule not working</a> and the free <a href="/claude-code-command-guard-tester/">command guard tester</a>.</p>
+</section>
+
+<section class="card">
+  <h2>Check your settings while you type</h2>
+  <p>The free <b>Claude Code Setup Lint</b> marks mistakes in <code>.claude/settings.json</code>, hooks, <code>.mcp.json</code>, subagents and skills in VS Code, Cursor and VSCodium. It runs locally and sends nothing anywhere.</p>
+  <p><a class="btn" href="https://github.com/machinebout/claude-setup-lint/tree/main/vscode" rel="noopener">Get the free extension</a>
+  <a class="btn ghost" href="/claude-code-troubleshooting/">All troubleshooting guides</a></p>
+</section>
+
+<section class="card">
+  <h2>Or have the whole setup done</h2>
+  <p>Send a repository and get a pull request back within 3 days: config fixed, permission rules for your stack, a tested guard hook against dangerous commands, a CLAUDE.md written from your code and a report of every finding. US$49 per repository, full refund if it is late or not as described.</p>
+  <p><a class="btn" href="/claude-code-setup-audit/">See the setup audit</a></p>
+</section>
+
+<footer>Independent, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. Source: the error reference at code.claude.com, read on 19 December 2026.</footer>
+</main>
+</body>
+</html>
