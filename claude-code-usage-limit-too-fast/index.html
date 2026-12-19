@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code hitting the usage limit too fast? Why usage climbs and 12 ways to use fewer tokens</title>
+<meta name="description" content="Why Claude Code uses up your session or weekly limit so fast (long context, cache misses after a break, background check-ins, subagents, compaction) and how to use fewer tokens: /usage, /clear, /compact focus, /model, MCP servers, CLAUDE.md size, effort, subagents, hooks that trim output.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-usage-limit-too-fast/">
+<meta property="og:title" content="Claude Code hitting the usage limit too fast? Why, and how to use fewer tokens">
+<meta property="og:description" content="Long context, cache misses, background check-ins, subagents: what eats your limit and what to change.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-usage-limit-too-fast/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+pre{overflow-x:auto;white-space:pre-wrap}
+@media (max-width:600px){p code,li code{overflow-wrap:anywhere}}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>Claude Code <span>hitting the limit too fast?</span></h1>
+  <p class="lead">Usage tracks how much context Claude processes, not how much you type. Here is what quietly eats a plan's session and weekly allowance, and what to change. Facts are from the official costs page and error reference as of December 2026.</p>
+</header>
+<!--topcta2-->
+<p class="topcta" style="box-sizing:border-box;width:calc(100% - 40px);max-width:900px;margin:0 auto 18px;padding:10px 14px;border:1px solid rgba(127,127,127,.35);border-radius:10px">Short on time? Send us the repository and get the whole Claude Code setup fixed in a pull request within 3 days: US$49, full refund if late. <a href="/claude-code-setup-audit/">See the setup audit</a>.</p>
+
+<main class="guide">
+<section class="card faq">
+  <h2>First: ask Claude Code what it sees</h2>
+  <p>Run <code>/usage</code>. On Pro, Max, Ultra, Team and Enterprise plans its breakdown recommends a change for any behavior behind 10% or more of your recent usage, such as long context or cache misses. <code>/context</code> shows what fills the window right now.</p>
+</section>
+
+<section class="card faq">
+  <h2>Why usage climbs in a long session</h2>
+  <ul>
+    <li><b>Long context.</b> The whole conversation goes with every request, and every tool use sends another request. Even with prompt caching, a one line question in a session open all day still draws usage for the whole conversation.</li>
+    <li><b>Cache misses.</b> Your first message after a break longer than the cache lifetime reprocesses the full context.</li>
+    <li><b>Idle activity.</b> Session scoped scheduled tasks, check-ins on a background command that went quiet (stop it from <code>/tasks</code>), messages from your other sessions (set <code>crossSessionInbound</code> to <code>hold</code>) and goal check-ins (<code>CLAUDE_CODE_GOAL_CHECKIN_MINUTES=0</code> turns them off) each send the full context.</li>
+    <li><b>Subagents, workflows and agent teams</b> send their own requests on top of yours; agent teams use about 7x the tokens of a normal session when teammates run in plan mode.</li>
+    <li><b>Compaction</b> reads the whole conversation it summarizes, so it is a big request itself. <code>/clear</code> costs nothing.</li>
+  </ul>
+</section>
+
+<section class="card faq">
+  <h2>12 ways to use fewer tokens</h2>
+  <ol>
+    <li><code>/clear</code> when you switch to unrelated work (<code>/clear &lt;name&gt;</code> names the old session so <code>/resume</code> can bring it back).</li>
+    <li>Compact with a focus: <code>/compact Focus on code samples and API usage</code>, or put a "Compact instructions" section in CLAUDE.md.</li>
+    <li>Use Sonnet for lighter, well scoped tasks (<code>/model</code>; press <code>s</code> in the picker to switch for this session only) and <code>model: haiku</code> for simple subagents.</li>
+    <li>Turn off MCP servers you are not using in <code>/mcp</code>; prefer CLI tools such as <code>gh</code>, <code>aws</code> or <code>gcloud</code>, which add no tool listing.</li>
+    <li>Keep CLAUDE.md under about 200 lines; move workflow specific instructions into skills, which load only when used.</li>
+    <li>Lower the effort level with <code>/effort</code> for simple tasks; thinking tokens bill as output. On fixed budget models <code>MAX_THINKING_TOKENS</code> lowers the budget.</li>
+    <li>Send verbose jobs (test runs, logs, docs) to a subagent so only its summary comes back.</li>
+    <li>Trim output with a hook: a <code>PreToolUse</code> hook can rewrite <code>npm test</code> to keep only the last 100 lines.</li>
+    <li>Install a code intelligence plugin for typed languages: one "go to definition" replaces a grep plus several file reads.</li>
+    <li>Write specific prompts: "add input validation to the login function in auth.ts", not "improve this codebase".</li>
+    <li>Plan first on complex work, and press Escape as soon as Claude heads the wrong way (<code>/rewind</code> restores a checkpoint).</li>
+    <li>Watch the number: show context use in your status line, or the <code>rate_limits</code> fields to see the allowance left.</li>
+  </ol>
+</section>
+
+<section class="card faq">
+  <h2>Already hit the limit?</h2>
+  <p>Session and weekly limits are shared by all models, so switching models does not help; wait for the reset time in the message. The Opus and Sonnet limits apply to one model family only, so <code>/model</code> to another family keeps you working. More on that and other API errors: <a href="/claude-code-api-error-529-overloaded/#limit">usage limit and API errors</a>. Context full instead? See <a href="/claude-code-prompt-is-too-long/">Prompt is too long</a>.</p>
+</section>
+
+<section class="card">
+  <h2>A lean setup costs less every day</h2>
+  <p>The free <b>Claude Code Setup Lint</b> marks mistakes in <code>.mcp.json</code>, <code>.claude/settings.json</code>, hooks, subagents and skills while you type in VS Code, Cursor and VSCodium. It runs locally and sends nothing anywhere.</p>
+  <p><a class="btn" href="https://github.com/machinebout/claude-setup-lint/tree/main/vscode" rel="noopener">Get the free extension</a>
+  <a class="btn ghost" href="/claude-code-hooks/">Hooks generator</a>
+  <a class="btn ghost" href="/claude-code-troubleshooting/">All troubleshooting guides</a></p>
+</section>
+
+<section class="card">
+  <h2>Or have the whole setup done</h2>
+  <p>Send a repository and get a pull request back within 3 days: config fixed, permission rules for your stack, a tested guard hook against dangerous commands, a CLAUDE.md written from your code and a report of every finding. US$49 per repository, full refund if it is late or not as described.</p>
+  <p><a class="btn" href="/claude-code-setup-audit/">See the setup audit</a></p>
+</section>
+
+<footer>Independent, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. Sources: the costs page and error reference at code.claude.com, read on 19 December 2026.</footer>
+</main>
+</body>
+</html>

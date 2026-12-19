@@ -42,3 +42,4 @@ https://machinebout.github.io/claude-code-slow-high-memory/
 https://machinebout.github.io/claude-code-proxy-ssl-certificate-error/
 https://machinebout.github.io/claude-code-auto-mode-turn-off/
 https://machinebout.github.io/claude-code-auto-mode-cannot-determine-safety/
+https://machinebout.github.io/claude-code-usage-limit-too-fast/
