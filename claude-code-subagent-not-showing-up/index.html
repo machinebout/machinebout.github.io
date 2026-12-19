@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code subagent not showing up or never used? 9 causes and fixes</title>
+<meta name="description" content="Your custom subagent in .claude/agents is never used, or Claude says it does not exist? Nine reasons Claude Code skips a subagent file, from a missing description and a colon in the name to a misspelled field and an Agent deny rule.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-subagent-not-showing-up/">
+<meta property="og:title" content="Claude Code subagent not showing up? 9 causes">
+<meta property="og:description" content="Missing name or description, frontmatter not on line 1, a colon in the name, misspelled fields, name clashes, deny rules and more.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-subagent-not-showing-up/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+pre{overflow-x:auto}
+img.shot{max-width:100%;height:auto;border:1px solid #333;border-radius:6px}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>Claude Code subagent <span>not showing up?</span></h1>
+  <p class="lead">Claude Code skips a broken subagent file without a word on screen. These are the nine causes, in the order worth checking, with the fix for each. Facts are from the official subagents reference as of December 2026.</p>
+</header>
+
+<main class="guide">
+<section class="card faq">
+  <h2>First: read the debug log</h2>
+  <p>Start Claude Code with <code>claude --debug</code>. Skipped files, YAML parse errors and fields Claude Code does not apply are written to the debug log (<code>~/.claude/debug/&lt;session-id&gt;.txt</code>); search it for your file name and for <code>does not recognize or apply</code>. To test one subagent directly, ask for it with <code>@agent-&lt;name&gt;</code> or start a session with <code>claude --agent &lt;name&gt;</code>.</p>
+</section>
+
+<section class="card faq">
+  <h2>1. The file is in the wrong place or is not <code>.md</code></h2>
+  <p>Project subagents live in <code>.claude/agents/</code>, yours for every project in <code>~/.claude/agents/</code>, both as Markdown files. Subfolders are scanned too. Plugin subagents live in the plugin's <code>agents/</code> folder and only load while the plugin is enabled.</p>
+</section>
+
+<section class="card faq">
+  <h2>2. The frontmatter does not start on line 1</h2>
+  <p>The opening <code>---</code> must be the very first line. A blank line, a title or a comment above it means the file has no frontmatter, and Claude Code treats it as documentation kept beside your agents.</p>
+<pre><code>---
+name: code-reviewer
+description: Reviews code for quality and best practices. Use proactively after code changes.
+tools: Read, Glob, Grep
+model: sonnet
+---
+
+You are a code reviewer. ...</code></pre>
+</section>
+
+<section class="card faq">
+  <h2>3. <code>name</code> or <code>description</code> is missing</h2>
+  <p>Only these two fields are required, and both are needed. Without <code>name</code> the file is quietly treated as documentation. With a name but no description it is skipped (the reason is in the debug log). The file name does not have to match the name.</p>
+</section>
+
+<section class="card faq">
+  <h2>4. The name has a colon or starts with a dash</h2>
+  <p>A <code>name</code> that contains <code>:</code> (reserved for plugin subagents, such as <code>my-plugin:reviewer</code>), starts with <code>-</code> or is longer than 256 characters is skipped. Use lowercase words with hyphens, such as <code>team-reviewer</code>, as in every example of the reference.</p>
+  <p><img class="shot" src="subagent-name.png" width="1280" height="641" alt="VS Code marks name: team:reviewer as an error because colons are reserved for plugin agents" loading="lazy"></p>
+  <p>Screenshot: the free editor extension below marks this while you type.</p>
+</section>
+
+<section class="card faq">
+  <h2>5. The YAML does not parse</h2>
+  <p>A description with an unquoted <code>: </code> inside it, a tab for indentation or an unclosed quote breaks the YAML, and the whole file is skipped with a parse error in the debug log. Put a long description in double quotes.</p>
+</section>
+
+<section class="card faq">
+  <h2>6. A field is misspelled, so it is ignored</h2>
+  <p>Claude Code ignores a field it does not recognize without reporting an error. <code>Tools:</code> instead of <code>tools:</code> means the subagent inherits every tool, which is the default when <code>tools</code> is omitted. If no entry in <code>tools</code> resolves to a real tool, the subagent usually fails to launch with an error naming the entries.</p>
+</section>
+
+<section class="card faq">
+  <h2>7. Another subagent with the same name wins</h2>
+  <p>On a name clash the order is: managed settings, then the <code>--agents</code> flag, then <code>.claude/agents/</code>, then <code>~/.claude/agents/</code>, then plugins. Identity comes from <code>name</code> only, not from the path, so an old file with the same name elsewhere can hide your new one. Two files with the same name in one folder load only one; <code>/doctor</code> reports that conflict.</p>
+</section>
+
+<section class="card faq">
+  <h2>8. A deny rule blocks it</h2>
+  <p><code>"deny": ["Agent(my-agent)"]</code> in any settings file blocks that subagent, and a bare <code>"Agent"</code> in <code>permissions.deny</code> blocks all of them. Check <code>/permissions</code>.</p>
+</section>
+
+<section class="card faq">
+  <h2>9. It loads, but Claude never picks it</h2>
+  <p>Claude decides when to delegate from the <code>description</code>. Say when to use it, and add a phrase like "use proactively" if it should be used without being asked. Keep descriptions short: past 15,000 tokens of descriptions in total, Claude Code shows a warning. Changes to files in <code>.claude/agents/</code> and <code>~/.claude/agents/</code> are picked up within seconds; folders added with <code>--add-dir</code> are not watched, so restart after editing those.</p>
+</section>
+
+<section class="card">
+  <h2>Catch these while you type</h2>
+  <p><b>Claude Code Setup Lint</b> is a free extension for VS Code, Cursor and VSCodium. In subagent files it marks missing or unclosed frontmatter, an empty name or description and invalid names such as <code>team:reviewer</code>. It also checks settings, permission rules, hooks and <code>.mcp.json</code>, locally, sending nothing anywhere.</p>
+  <p><a class="btn" href="https://github.com/machinebout/claude-setup-lint/tree/main/vscode" rel="noopener">Get the free extension</a>
+  <a class="btn ghost" href="/claude-code-subagent-generator/">Subagent generator</a></p>
+</section>
+
+<section class="card">
+  <h2>Or have the whole setup checked</h2>
+  <p>Send a repository and get a pull request back within 3 days: subagents and config fixed, permission rules for your stack, a tested guard hook against dangerous commands, a CLAUDE.md written from your code and a report of every finding. US$49 per repository, full refund if it is late or not as described.</p>
+  <p><a class="btn" href="/claude-code-setup-audit/">See the setup audit</a>
+  <a class="btn ghost" href="/claude-code-hook-not-running/">Hook not running?</a>
+  <a class="btn ghost" href="/claude-code-permission-rule-not-working/">Permission rule ignored?</a></p>
+</section>
+
+<footer>Independent, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. Source: the subagents reference at code.claude.com, read on 19 December 2026.</footer>
+</main>
+</body>
+</html>
