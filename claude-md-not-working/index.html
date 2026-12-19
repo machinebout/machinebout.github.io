@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code ignoring your CLAUDE.md? 10 reasons it is not loaded or not followed</title>
+<meta name="description" content="Claude Code does not follow your CLAUDE.md, or does not seem to read it at all? Ten reasons, from the wrong folder and lazy loaded subfolder files to an AGENTS.md conflict, broken imports, size limits and instructions that belong in a hook.">
+<link rel="canonical" href="https://machinebout.github.io/claude-md-not-working/">
+<meta property="og:title" content="Claude Code ignoring your CLAUDE.md? 10 reasons">
+<meta property="og:description" content="Wrong folder, subfolder files that load later, AGENTS.md, imports in backticks, size limits, conflicts and rules that need a hook.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-md-not-working/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+pre{overflow-x:auto}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>Claude Code ignoring your <span>CLAUDE.md?</span></h1>
+  <p class="lead">Either the file is not loaded, or it is loaded and an instruction loses out. These are the ten reasons, in the order worth checking. Facts are from the official memory reference as of December 2026.</p>
+</header>
+
+<main class="guide">
+<section class="card faq">
+  <h2>First: is it loaded?</h2>
+  <p>Run <code>/context all</code> and look under <b>Memory files</b>: every <code>CLAUDE.md</code> and <code>CLAUDE.local.md</code> that loaded at launch is listed. If yours is missing, Claude cannot see it (causes 1 to 6). <code>/memory</code> opens the files. For a full trace, the <code>InstructionsLoaded</code> hook can log which files load, when and why.</p>
+</section>
+
+<section class="card faq">
+  <h2>1. It is not in a place that loads</h2>
+  <ul>
+    <li>Project: <code>./CLAUDE.md</code> or <code>./.claude/CLAUDE.md</code>, shared with the team.</li>
+    <li>Only you, this project: <code>./CLAUDE.local.md</code> (add it to <code>.gitignore</code>).</li>
+    <li>Only you, every project: <code>~/.claude/CLAUDE.md</code>.</li>
+  </ul>
+  <p>Files in the folder where you start Claude Code and in the folders above it load at launch. If you start in <code>/app</code>, put the file in <code>/app</code>, not in the filesystem root, which is skipped.</p>
+</section>
+
+<section class="card faq">
+  <h2>2. It lives in a subfolder, so it loads later</h2>
+  <p>A <code>CLAUDE.md</code> in a subfolder of your working directory does not load at launch and is not listed under Memory files. It loads once Claude reads, writes or edits a file in that subfolder, and a <code>Loaded</code> line with its path appears. To test one, create it from your shell, then ask Claude to read a file in that folder.</p>
+</section>
+
+<section class="card faq">
+  <h2>3. Your repository uses AGENTS.md, and a CLAUDE.md wins</h2>
+  <p>By default Claude reads <code>AGENTS.md</code> only when there is no <code>CLAUDE.md</code>, <code>.claude/CLAUDE.md</code> or <code>CLAUDE.local.md</code> in your working directory or above it (your <code>~/.claude/CLAUDE.md</code> does not count). Either set <b>Project instructions</b> in <code>/config</code> to <code>claude-md-and-agents-md</code>, or add a <code>CLAUDE.md</code> that imports it with <code>@AGENTS.md</code>.</p>
+</section>
+
+<section class="card faq">
+  <h2>4. The import is inside backticks, or too deep</h2>
+  <p><code>@path/to/file</code> imports a file, with paths relative to the file that contains the import. Imports inside a code span or a fenced code block are not imported (that is how you mention a path without loading it). Imports can nest at most four hops. The first time a project imports a file from outside the working directory, Claude Code asks you to approve it.</p>
+</section>
+
+<section class="card faq">
+  <h2>5. You set <code>CLAUDE_CONFIG_DIR</code></h2>
+  <p>With <code>CLAUDE_CONFIG_DIR</code> set, files in <code>~/.claude</code> can stop loading (Claude Code 2.1.347 or later). Add <code>@~/.claude/CLAUDE.md</code> to <code>$CLAUDE_CONFIG_DIR/CLAUDE.md</code> to keep your old file.</p>
+</section>
+
+<section class="card faq">
+  <h2>6. It is excluded on purpose</h2>
+  <p>In large repositories, the <code>claudeMdExcludes</code> setting skips CLAUDE.md files by path or glob. Check your settings files if one file never shows up.</p>
+</section>
+
+<section class="card faq">
+  <h2>7. It is too long, or the end is cut off</h2>
+  <p>Files over 200 lines use more context and may be followed less well; a file over 4 MiB is skipped. With a 200K context window, <code>/status</code> warns from 40,000 characters per file. A subfolder <code>CLAUDE.md</code> or an on demand rules file over that limit arrives cut: Claude gets only the start until it decides to read the rest. Move file type specific rules into <code>.claude/rules/</code> with a <code>paths</code> field so they load only when needed.</p>
+</section>
+
+<section class="card faq">
+  <h2>8. Two files say different things</h2>
+  <p>All CLAUDE.md files are joined, from the highest folder down to your working directory, not replaced. If two give different guidance for the same thing, Claude may pick either one. Also check that your rule does not fight Claude Code's own built in guidance, for example on commits and pull requests (<code>includeGitInstructions</code> and <code>attribution</code> in settings).</p>
+</section>
+
+<section class="card faq">
+  <h2>9. The instruction is too vague</h2>
+  <p>CLAUDE.md is delivered as context after the system prompt, and Claude tries to follow it without a guarantee. "Use 2 space indentation" works better than "format code nicely". Name the exact command, file or rule.</p>
+</section>
+
+<section class="card faq">
+  <h2>10. It must happen every time, so it belongs in a hook</h2>
+  <p>"Run the linter before every commit" or "never edit <code>migrations/</code>" are rules, not advice. Write them as a hook (runs at a fixed event whatever Claude decides) or a permission rule (enforced by Claude Code, not by the model). The free <a href="/claude-code-hooks/">hooks generator</a> and <a href="/claude-code-permissions/">permissions builder</a> write both.</p>
+</section>
+
+<section class="card">
+  <h2>Write a CLAUDE.md that works</h2>
+  <p>The free <a href="/claude-md-generator/">CLAUDE.md generator</a> builds one from your real commands and layout. The free <b>Claude Code Setup Lint</b> extension for VS Code, Cursor and VSCodium checks the rest of the setup (settings, permission rules, hooks, subagents, skills and <code>.mcp.json</code>) while you type.</p>
+  <p><a class="btn" href="/claude-md-generator/">CLAUDE.md generator</a>
+  <a class="btn ghost" href="https://github.com/machinebout/claude-setup-lint/tree/main/vscode" rel="noopener">Get the free extension</a></p>
+</section>
+
+<section class="card">
+  <h2>Or have the whole setup done</h2>
+  <p>Send a repository and get a pull request back within 3 days: a CLAUDE.md written from your actual code, config fixed, permission rules for your stack, a tested guard hook against dangerous commands and a report of every finding. US$49 per repository, full refund if it is late or not as described.</p>
+  <p><a class="btn" href="/claude-code-setup-audit/">See the setup audit</a>
+  <a class="btn ghost" href="/claude-code-skill-not-loading/">Skill not loading?</a>
+  <a class="btn ghost" href="/claude-code-hook-not-running/">Hook not running?</a></p>
+</section>
+
+<footer>Independent, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. Source: the memory reference at code.claude.com, read on 19 December 2026.</footer>
+</main>
+</body>
+</html>
