@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code permission rule not working? 10 reasons an allow or deny rule is ignored</title>
+<meta name="description" content="Claude Code still asks although you allowed the command, or runs what you denied? Ten reasons a permission rule does not do what you meant: rule order, Edit vs Write, a single leading slash, :* in the middle, compound commands, MCP rules and more.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-permission-rule-not-working/">
+<meta property="og:title" content="Claude Code permission rule not working? 10 reasons">
+<meta property="og:description" content="Rule order, Edit vs Write, single slash paths, :* in the middle, compound commands, skipped MCP rules and more, with fixes.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-permission-rule-not-working/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+pre{overflow-x:auto}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>Claude Code permission rule <span>not working?</span></h1>
+  <p class="lead">Claude Code keeps asking for a command you allowed, or a deny rule lets something through. These are the ten reasons a rule in <code>settings.json</code> does not do what you meant, with the fix for each. Facts are from the official permissions reference as of December 2026.</p>
+</header>
+
+<main class="guide">
+<section class="card faq">
+  <h2>First: see what Claude Code actually loaded</h2>
+  <p>Run <code>/permissions</code> in a session. It lists every rule and the settings file it comes from. Rules Claude Code skipped as invalid are shown in the invalid settings dialog when an interactive session starts, and in <code>claude doctor</code>.</p>
+</section>
+
+<section class="card faq">
+  <h2>1. A deny or ask rule wins over your allow rule</h2>
+  <p>Rules are checked in the order deny, then ask, then allow, and the first match decides. A more specific rule does not change that order: with <code>Bash(aws *)</code> in deny, <code>Bash(aws s3 ls)</code> in allow never runs. An allow rule cannot carve an exception out of a deny rule, and a matching ask rule still prompts when an allow rule also matches. Narrow the deny or ask rule instead.</p>
+</section>
+
+<section class="card faq">
+  <h2>2. The rule is written for the wrong file tool</h2>
+  <p>Path rules for changing files are written as <code>Edit(path)</code>: Edit rules apply to all built-in tools that edit files. Reading is <code>Read(path)</code>, which Claude Code also tries to apply to Grep and Glob. So to protect a folder, write <code>Edit(./secrets/**)</code> and <code>Read(./secrets/**)</code>.</p>
+</section>
+
+<section class="card faq">
+  <h2>3. A single leading slash is not an absolute path</h2>
+  <p>In <code>Read(...)</code> and <code>Edit(...)</code>, <code>/path</code> is relative to the settings source: the project folder for project settings, but <code>~/.claude/path</code> for your user settings. So <code>Read(/secrets/**)</code> in <code>~/.claude/settings.json</code> protects <code>~/.claude/secrets</code>, not a folder in your project. For a real absolute path write <code>//</code> (<code>Read(//Users/alice/secrets/**)</code>); for your home folder write <code>~/</code>. A bare name such as <code>Read(.env)</code> matches at any depth.</p>
+</section>
+
+<section class="card faq">
+  <h2>4. <code>:*</code> in the middle of a Bash rule</h2>
+  <p><code>Bash(ls:*)</code> is the same as <code>Bash(ls *)</code>, but the <code>:*</code> form is only recognized at the end. In <code>Bash(git:* push)</code> the colon is a literal character and the rule matches no git command. Write <code>Bash(git push *)</code>.</p>
+</section>
+
+<section class="card faq">
+  <h2>5. The command is compound, so your allow rule is not enough</h2>
+  <p>Claude Code splits commands at <code>&amp;&amp;</code>, <code>||</code>, <code>;</code>, <code>|</code>, <code>|&amp;</code>, <code>&amp;</code> and newlines. Every part must be allowed for the whole command to run without a prompt, so <code>Bash(npm *)</code> does not approve <code>npm test &amp;&amp; rm -rf dist</code>. A command that ends in a dangling <code>&amp;&amp;</code> cannot be split at all and is not approved by allow rules.</p>
+</section>
+
+<section class="card faq">
+  <h2>6. The deny rule matches the text, not the program</h2>
+  <p>A Bash rule matches the command as Claude writes it. <code>Bash(rm *)</code> stops <code>rm -rf build/</code> but not <code>/bin/rm -rf build/</code> or <code>bash -c 'rm -rf build/'</code>; <code>Bash(git push *)</code> does not stop <code>git -C . push origin main</code>. The reference says plainly that such rules are not a security boundary. For real limits use sandboxing, or a PreToolUse hook that reads the whole command (try the free <a href="/claude-code-command-guard-tester/">command guard tester</a>).</p>
+</section>
+
+<section class="card faq">
+  <h2>7. The rule targets a field Claude Code refuses to match</h2>
+  <p>A rule such as <code>Bash(command:rm *)</code> is ignored with a startup warning, because a compound command could get around it. The same goes for <code>file_path</code>, <code>path</code> and <code>url</code>. Write <code>Bash(rm *)</code>, <code>Read(./path)</code> or <code>WebFetch(domain:host)</code>.</p>
+</section>
+
+<section class="card faq">
+  <h2>8. An MCP rule is skipped</h2>
+  <ul>
+    <li>An <code>mcp__</code> rule with parentheses is skipped when the settings file loads.</li>
+    <li>An allow glob without a literal server name, such as <code>"*"</code> or <code>"mcp__*"</code>, is skipped and approves nothing. Write <code>mcp__github__*</code> or <code>mcp__github__get_*</code>.</li>
+    <li>Dots and spaces in a server name become <code>_</code>: a server named <code>my.server</code> is <code>mcp__my_server__*</code>. A plugin's server takes the form <code>mcp__plugin_&lt;plugin&gt;_&lt;server&gt;__*</code>.</li>
+  </ul>
+</section>
+
+<section class="card faq">
+  <h2>9. A WebFetch rule covers less than you think</h2>
+  <p><code>WebFetch(domain:example.com)</code> matches example.com only, not <code>api.example.com</code>. Add <code>WebFetch(domain:*.example.com)</code> for subdomains; that one in turn does not match <code>example.com</code> itself.</p>
+</section>
+
+<section class="card faq">
+  <h2>10. You rely on <code>.claudeignore</code></h2>
+  <p>A <code>.claudeignore</code> file has no effect. Move its entries into <code>Read</code> deny rules, for example <code>Read(./.env)</code> and <code>Read(./secrets/**)</code>.</p>
+</section>
+
+<section class="card">
+  <h2>Catch these while you type</h2>
+  <p><b>Claude Code Setup Lint</b> is a free extension for VS Code, Cursor and VSCodium. In settings files it marks permission rules Claude Code skips or never matches, such as <code>Write(path)</code>, <code>:*</code> in the middle, Windows paths and wildcard tool names in an allow rule, and changes <code>Write(path)</code> to <code>Edit(path)</code> in one click. It also checks hooks, <code>.mcp.json</code> and subagents, locally, sending nothing anywhere.</p>
+  <p><a class="btn" href="https://github.com/machinebout/claude-setup-lint/tree/main/vscode" rel="noopener">Get the free extension</a>
+  <a class="btn ghost" href="/claude-code-permissions/">Permissions builder</a></p>
+</section>
+
+<section class="card">
+  <h2>Or have the whole setup checked</h2>
+  <p>Send a repository and get a pull request back within 3 days: permission rules written for your stack, config fixed, a tested guard hook against dangerous commands, a CLAUDE.md written from your code and a report of every finding. US$49 per repository, full refund if it is late or not as described.</p>
+  <p><a class="btn" href="/claude-code-setup-audit/">See the setup audit</a>
+  <a class="btn ghost" href="/claude-code-hook-not-running/">Hook not running?</a>
+  <a class="btn ghost" href="/claude-code-mcp-server-not-connecting/">MCP server not connecting?</a></p>
+</section>
+
+<footer>Independent, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. Source: the permissions reference at code.claude.com, read on 19 December 2026.</footer>
+</main>
+</body>
+</html>
