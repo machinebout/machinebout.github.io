@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://machinebout.github.io/sitemap.xml
+Sitemap: https://machinebout.github.io/sitemap.txt
