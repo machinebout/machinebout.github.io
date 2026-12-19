@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code status line not working? Blank, -- values, Windows paths: 10 fixes</title>
+<meta name="description" content="Why the Claude Code status line stays blank or shows -- : workspace trust, a script that exits non-zero or writes to stderr, backslashes in the command on Windows, disableAllHooks, allowManagedHooksOnly, null fields, OSC 8 links and how to debug with claude --debug.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-statusline-not-working/">
+<meta property="og:title" content="Claude Code status line not working? 10 fixes">
+<meta property="og:description" content="Blank status line, -- values, Windows backslashes, workspace trust, disableAllHooks, and claude --debug.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-statusline-not-working/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+pre{overflow-x:auto;white-space:pre-wrap}
+@media (max-width:600px){p code,li code,td code{overflow-wrap:anywhere}}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>Claude Code status line <span>not working?</span></h1>
+  <p class="lead">You set <code>statusLine</code> in your settings and the bottom row stays blank, shows <code>--</code>, or prints garbage. These are the causes and fixes from the official status line page, as of December 2026.</p>
+</header>
+<!--topcta2-->
+<p class="topcta" style="box-sizing:border-box;width:calc(100% - 40px);max-width:900px;margin:0 auto 18px;padding:10px 14px;border:1px solid rgba(127,127,127,.35);border-radius:10px">Short on time? Send us the repository and get the whole Claude Code setup fixed in a pull request within 3 days: US$49, full refund if late. <a href="/claude-code-setup-audit/">See the setup audit</a>.</p>
+
+<main class="guide">
+<section class="card faq">
+  <h2>1. The folder is not trusted yet</h2>
+  <p>Until you accept the workspace trust dialog, the status line stays blank: <code>statusLine</code> runs a shell command, so it follows the same trust rule as hooks in settings files. <code>claude --debug</code> then logs <code>Status line command skipped: workspace trust not accepted</code>. Restart Claude Code and accept the dialog (trusting a parent folder whose trust extends to it is enough).</p>
+</section>
+
+<section class="card faq">
+  <h2>2. The script fails, prints nothing, or prints to stderr</h2>
+  <p>Claude Code shows your script's output only after it exits with code 0. A non-zero exit or no output leaves the status line blank, and the output must go to stdout, not stderr. Run the script by hand with mock input:</p>
+<pre>echo '{"model":{"display_name":"Opus"},"workspace":{"current_dir":"/home/user/project"},"context_window":{"used_percentage":25},"session_id":"test-session-abc"}' | ./statusline.sh</pre>
+</section>
+
+<section class="card faq">
+  <h2>3. The script is not executable</h2>
+<pre>chmod +x ~/.claude/statusline.sh</pre>
+</section>
+
+<section class="card faq">
+  <h2>4. Windows: backslashes in the command</h2>
+  <p>On Windows, Claude Code runs the command through Git Bash when it is installed, otherwise through PowerShell. Git Bash treats unquoted backslashes as escape characters, so <code>C:\Users\username\script.mjs</code> loses its separators and the command fails without a visible error. Use forward slashes (or <code>~</code>, which expands to your Windows home). For a PowerShell script, call it through <code>powershell</code>, which works in both cases:</p>
+<pre>{
+  "statusLine": {
+    "type": "command",
+    "command": "powershell -NoProfile -File C:/Users/username/.claude/statusline.ps1"
+  }
+}</pre>
+</section>
+
+<section class="card faq">
+  <h2>5. disableAllHooks is on</h2>
+  <p>If <code>disableAllHooks</code> is <code>true</code> outside managed settings (after settings precedence), Claude Code runs only a <code>statusLine</code> from managed settings; with none there, the status line is disabled. Remove the setting, or set it to <code>false</code> in the file that sets it.</p>
+</section>
+
+<section class="card faq">
+  <h2>6. Your organization set allowManagedHooksOnly</h2>
+  <p>With <code>allowManagedHooksOnly</code> in managed settings, your own status line disappears without warning; only a <code>statusLine</code> in those managed settings can run. Ask your administrator whether it applies to you.</p>
+</section>
+
+<section class="card faq">
+  <h2>7. It shows -- or empty values</h2>
+  <p>Fields can be <code>null</code> before the first API response completes. Give every field a fallback (for example <code>// 0</code> in jq). Restart Claude Code if values stay empty after several messages.</p>
+</section>
+
+<section class="card faq">
+  <h2>8. It updates late or freezes</h2>
+  <p>A slow script blocks updates until it finishes, and if a new update starts while it runs, the running script is cancelled. Keep it fast and cache slow commands such as <code>git status</code>. For clocks or other time-based data, add <code>"refreshInterval": N</code> (seconds, minimum 1) to re-run it on a timer as well as on events.</p>
+</section>
+
+<section class="card faq">
+  <h2>9. Links are not clickable, or the text is garbled</h2>
+  <ul>
+    <li>OSC 8 links need a terminal that supports them (iTerm2, Kitty, WezTerm); Terminal.app does not. SSH and tmux may strip the sequences.</li>
+    <li>Link text shows but is not clickable: start with <code>FORCE_HYPERLINK=1 claude</code> (PowerShell: <code>$env:FORCE_HYPERLINK = "1"; claude</code>).</li>
+    <li>Escape codes appear as literal text like <code>\e]8;;</code>: use <code>printf '%b'</code> instead of <code>echo -e</code>.</li>
+    <li>Garbled output: colors and links can clash with other UI updates, more so on multi-line status lines. Try plain text.</li>
+  </ul>
+</section>
+
+<section class="card faq">
+  <h2>10. The context percentage differs from /context</h2>
+  <p>The status line uses the counts from the last API response; <code>/context</code> adds an estimate for messages since then, so it can read higher until the next response. Use <code>used_percentage</code> for the simplest accurate value.</p>
+</section>
+
+<section class="card faq">
+  <h2>Still blank? Debug it</h2>
+  <p>Run <code>claude --debug</code>: it logs your script's stderr on every status line run and its exit code on the first run in a session. You can also ask Claude to read your settings file and run the <code>statusLine</code> command directly. To remove a status line: <code>/statusline delete</code>, or delete the <code>statusLine</code> field from settings.json. Notifications share the status line row outside fullscreen rendering and move to a row below when they do not fit.</p>
+</section>
+
+<section class="card">
+  <h2>Check the settings file while you type</h2>
+  <p>The free <b>Claude Code Setup Lint</b> extension marks mistakes in <code>.claude/settings.json</code> (permission rules, misspelled hook events), <code>.mcp.json</code>, CLAUDE.md imports, subagents and skills. It runs locally and sends nothing anywhere.</p>
+  <p><a class="btn" href="https://github.com/machinebout/claude-setup-lint/tree/main/vscode" rel="noopener">Get the free extension</a>
+  <a class="btn ghost" href="/claude-code-troubleshooting/">All troubleshooting guides</a></p>
+</section>
+
+<section class="card">
+  <h2>Or have the whole setup done</h2>
+  <p>Send a repository and get a pull request back within 3 days: config fixed, permission rules for your stack, a tested guard hook against dangerous commands, a CLAUDE.md written from your code and a report of every finding. US$49 per repository, full refund if it is late or not as described.</p>
+  <p><a class="btn" href="/claude-code-setup-audit/">See the setup audit</a></p>
+</section>
+
+<footer>Independent, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. Source: the status line page at code.claude.com, read on 19 December 2026.</footer>
+</main>
+</body>
+</html>
