@@ -126,6 +126,7 @@ img.shot{max-width:100%;height:auto;border:1px solid #333;border-radius:6px}
 <section class="card faq">
   <h2>5. The matcher matches more, or less, than you think</h2>
   <p>A matcher made only of letters, digits, <code>_</code>, <code>-</code>, spaces, <code>,</code> and <code>|</code> is a list of exact names: <code>Edit|Write</code> matches exactly those two tools. Any other character turns it into an unanchored JavaScript regular expression: <code>Edit.*</code> also matches <code>NotebookEdit</code>. <code>"*"</code>, <code>""</code> or no matcher matches everything.</p>
+  <p>The matcher must be <b>one string</b>. Written as an array (<code>["Edit", "Write"]</code>), Claude Code lists the entry as an invalid setting, and under <code>PreToolUse</code>, <code>PermissionRequest</code> or <code>PreSkillShellCommand</code> none of that file's other hooks load either. Matching is case sensitive: <code>Bash</code>, not <code>bash</code> (source: the Debug your configuration page, read 19 December 2026). More mistakes like these: <a href="/claude-code-config-common-mistakes/">16 common config mistakes</a>.</p>
 </section>
 
 <section class="card faq">
