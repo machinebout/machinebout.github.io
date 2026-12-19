@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code slow, high CPU or memory, freezing, or search not finding files? 9 fixes</title>
+<meta name="description" content="Fixes for Claude Code performance problems: high CPU or memory and the 2.5GB memory warning, /heapdump, hangs, garbled text in the VS Code terminal, search and @file not finding files (ripgrep), slow search on WSL, stray characters at startup.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-slow-high-memory/">
+<meta property="og:title" content="Claude Code slow or using too much memory? 9 fixes">
+<meta property="og:description" content="High CPU or memory, the 2.5GB warning, hangs, garbled terminal text, search not finding files, slow WSL search.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-slow-high-memory/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+pre{overflow-x:auto;white-space:pre-wrap}
+@media (max-width:600px){p code,li code{word-break:break-all}}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>Claude Code <span>slow or using too much memory?</span></h1>
+  <p class="lead">Fixes for performance, stability and search problems once Claude Code is running. Facts are from the official troubleshooting page as of December 2026.</p>
+</header>
+
+<main class="guide">
+<section class="card faq">
+  <h2>1. High CPU or memory</h2>
+  <ul>
+    <li>Run <code>/compact</code> regularly to shrink the context. (<code>Not enough messages to compact.</code> means too few turns to summarize, even if one big paste filled the window.)</li>
+    <li>Close and restart Claude Code between major tasks.</li>
+    <li>Add large build folders to <code>.gitignore</code>.</li>
+    <li>Restart with <code>claude --safe-mode</code>: it turns off CLAUDE.md, skills, plugins, hooks, MCP servers, custom agents and other customizations. If usage drops, one of those is the cause.</li>
+  </ul>
+</section>
+
+<section class="card faq">
+  <h2>2. The critical memory usage warning (over 2.5GB)</h2>
+  <p>It appears when a session's heap passes 2.5GB. Restart Claude Code and run <code>claude --continue</code> to resume the conversation in a fresh process. Outside fullscreen rendering, <code>/compact</code> frees memory too; the warning goes away below 2.5GB.</p>
+</section>
+
+<section class="card faq">
+  <h2>3. Memory stays high: /heapdump</h2>
+  <p>Type <code>/heapdump</code> in full (it is hidden from the command menu). It writes a <code>.heapsnapshot</code> and a <code>-diagnostics.json</code> to your Desktop (your home folder on Linux without one) and prints a summary saying whether most memory is in the JS heap or native. <b>Never share the .heapsnapshot</b>: it holds every string in the process, including your conversation and credentials. For a GitHub issue, attach only the <code>-diagnostics.json</code>. To dig in yourself, load the snapshot in Chrome DevTools, Memory tab, and sort by retained size.</p>
+</section>
+
+<section class="card faq">
+  <h2>4. It hangs or freezes</h2>
+  <p>Press Ctrl+C to cancel the current operation. If nothing responds, close the terminal and restart, then run <code>claude --resume</code> in the same folder to pick the session back up.</p>
+</section>
+
+<section class="card faq">
+  <h2>5. Search or @file mentions do not find files</h2>
+  <p>The bundled <code>ripgrep</code> may not run on your system. Install your platform's package (<code>brew install ripgrep</code>, <code>sudo apt install ripgrep</code>, <code>winget install BurntSushi.ripgrep.MSVC</code> ...) and tell Claude Code to use it:</p>
+<pre>{
+  "env": {
+    "USE_BUILTIN_RIPGREP": "0"
+  }
+}</pre>
+  <p>Then <code>claude doctor</code> should show your system ripgrep's path on the Search line instead of <code>OK (bundled)</code>.</p>
+</section>
+
+<section class="card faq">
+  <h2>6. Slow or incomplete search on WSL</h2>
+  <p>Reading across file systems is slow on WSL, so searches can return fewer matches, while <code>claude doctor</code> still says Search is OK. Ask for narrower searches (a folder or file type), move the project to the Linux file system (<code>/home/</code> rather than <code>/mnt/c/</code>), or run Claude Code natively on Windows.</p>
+</section>
+
+<section class="card faq">
+  <h2>7. Garbled text in the VS Code or Cursor terminal</h2>
+  <p>Boxes, smears or wrong glyphs usually come from the terminal's GPU renderer. Run <code>/terminal-setup</code> to set <code>terminal.integrated.gpuAcceleration</code> to <code>"off"</code>, or set it yourself and reload the window.</p>
+</section>
+
+<section class="card faq">
+  <h2>8. Stray &gt;0q at startup or &gt;4m after exit</h2>
+  <p>Terminals built on a VTE library older than 0.53 print these. Update Claude Code to v2.1.301 or later. Still there? <code>echo $VTE_VERSION</code> below <code>5300</code> means an old VTE: update or replace the terminal.</p>
+</section>
+
+<section class="card faq">
+  <h2>9. Large tables are cut off</h2>
+  <p>A Markdown table over 200 rows shows its first 200 and <code>... N more rows not shown</code>. Only the display is capped: <code>/copy</code> copies every row, or ask Claude to write the table to a file.</p>
+</section>
+
+<section class="card">
+  <h2>Slow because of your setup?</h2>
+  <p>Slow plugins, MCP servers and hooks can delay every start. The free <b>Claude Code Setup Lint</b> marks mistakes in <code>.mcp.json</code>, <code>.claude/settings.json</code>, hooks, subagents and skills while you type in VS Code, Cursor and VSCodium. It runs locally and sends nothing anywhere.</p>
+  <p><a class="btn" href="https://github.com/machinebout/claude-setup-lint/tree/main/vscode" rel="noopener">Get the free extension</a>
+  <a class="btn ghost" href="/claude-code-prompt-is-too-long/">Prompt is too long?</a>
+  <a class="btn ghost" href="/claude-code-troubleshooting/">All troubleshooting guides</a></p>
+</section>
+
+<section class="card">
+  <h2>Or have the whole setup done</h2>
+  <p>Send a repository and get a pull request back within 3 days: config fixed, permission rules for your stack, a tested guard hook against dangerous commands, a CLAUDE.md written from your code and a report of every finding. US$49 per repository, full refund if it is late or not as described.</p>
+  <p><a class="btn" href="/claude-code-setup-audit/">See the setup audit</a></p>
+</section>
+
+<footer>Independent, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. Source: the troubleshooting page at code.claude.com, read on 19 December 2026.</footer>
+</main>
+</body>
+</html>
