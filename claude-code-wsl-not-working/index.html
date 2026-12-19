@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code on WSL not working? Exec format error, exec: node: not found, login and slow search fixed</title>
+<meta name="description" content="Fixes for Claude Code in WSL: cannot execute binary file: Exec format error on WSL1, exec: node: not found and nvm conflicts with Windows Node, npm platform mismatch, login without a browser, slow search on /mnt/c, JetBrains not detected, and WSL 2 vs native Windows.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-wsl-not-working/">
+<meta property="og:title" content="Claude Code on WSL not working? 8 fixes">
+<meta property="og:description" content="Exec format error on WSL1, exec: node: not found, nvm conflicts, login without a browser, slow search on /mnt/c.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-wsl-not-working/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+pre{overflow-x:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%}
+td,th{border:1px solid rgba(127,127,127,.35);padding:6px 8px;text-align:left;vertical-align:top}
+.tablewrap{overflow-x:auto}
+@media (max-width:600px){p code,li code,td code{overflow-wrap:anywhere}}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>Claude Code on WSL <span>not working?</span></h1>
+  <p class="lead">Running Claude Code inside the Windows Subsystem for Linux has its own failure points: the WSL version, Windows paths leaking into Linux, and the file system boundary. Facts are from the official setup and troubleshooting pages as of December 2026.</p>
+</header>
+<!--topcta2-->
+<p class="topcta" style="box-sizing:border-box;width:calc(100% - 40px);max-width:900px;margin:0 auto 18px;padding:10px 14px;border:1px solid rgba(127,127,127,.35);border-radius:10px">Short on time? Send us the repository and get the whole Claude Code setup fixed in a pull request within 3 days: US$49, full refund if late. <a href="/claude-code-setup-audit/">See the setup audit</a>.</p>
+
+<main class="guide">
+<section class="card faq">
+  <h2>0. Install it inside WSL, not from PowerShell</h2>
+  <p>Open your WSL distribution and run the Linux installer there; you install and start <code>claude</code> in the WSL terminal, not in PowerShell or CMD. Native Windows or WSL?</p>
+  <div class="tablewrap"><table>
+  <tr><th>Option</th><th>Sandboxing</th><th>When to use</th></tr>
+  <tr><td>Native Windows</td><td>Not supported</td><td>Windows native projects and tools</td></tr>
+  <tr><td>WSL 2</td><td>Supported</td><td>Linux toolchains or sandboxed command execution</td></tr>
+  <tr><td>WSL 1</td><td>Not supported</td><td>Only if WSL 2 is unavailable</td></tr>
+  </table></div>
+</section>
+
+<section class="card faq">
+  <h2>1. cannot execute binary file: Exec format error</h2>
+  <p>You are on WSL1, which cannot load the current native binary (a known regression). Best fix, from PowerShell:</p>
+<pre>wsl --set-version &lt;DistroName&gt; 2</pre>
+  <p>To stay on WSL1, run the binary through the dynamic linker: add this to <code>~/.bashrc</code> in WSL, then <code>source ~/.bashrc</code>:</p>
+<pre>claude() {
+  /lib64/ld-linux-x86-64.so.2 "$(readlink -f "$HOME/.local/bin/claude")" "$@"
+}</pre>
+</section>
+
+<section class="card faq">
+  <h2>2. exec: node: not found (npm installs)</h2>
+  <p>WSL is probably using the <b>Windows</b> Node.js. Check <code>which npm</code> and <code>which node</code>: paths starting with <code>/mnt/c/</code> are Windows binaries, Linux ones start with <code>/usr/</code>. Install Node with your distribution's package manager or nvm.</p>
+</section>
+
+<section class="card faq">
+  <h2>3. nvm version conflicts between WSL and Windows</h2>
+  <p>WSL imports the Windows PATH, so a Windows nvm can win. Usually nvm is simply not loaded in your shell; add to <code>~/.bashrc</code> or <code>~/.zshrc</code>:</p>
+<pre>export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] &amp;&amp; \. "$NVM_DIR/nvm.sh"
+[ -s "$NVM_DIR/bash_completion" ] &amp;&amp; \. "$NVM_DIR/bash_completion"</pre>
+  <p>Still Windows first? Prepend the Linux Node: <code>export PATH="$HOME/.nvm/versions/node/$(node -v)/bin:$PATH"</code>. Do not turn off Windows PATH import with <code>appendWindowsPath = false</code>; it breaks calling Windows programs from WSL.</p>
+</section>
+
+<section class="card faq">
+  <h2>4. npm reports a platform mismatch</h2>
+  <p>Run <code>npm config set os linux</code>, then <code>npm install -g @anthropic-ai/claude-code@latest --force</code>. Do not use <code>sudo</code>.</p>
+</section>
+
+<section class="card faq">
+  <h2>5. Login: no browser opens, or localhost fails</h2>
+  <p>Copy the login URL (press <code>c</code>), open it in your Windows browser, sign in and paste the code it shows at <code>Paste code here</code>. To let Claude Code open your Windows browser next time:</p>
+<pre>export BROWSER="/mnt/c/Program Files/Google/Chrome/Application/chrome.exe"</pre>
+  <p>More: <a href="/claude-code-login-not-working/">login not working</a>.</p>
+</section>
+
+<section class="card faq">
+  <h2>6. Search is slow or misses files</h2>
+  <p>Reading across the Windows file system is slow on WSL, so searches can return fewer matches while <code>claude doctor</code> still says Search is OK. Keep the project on the Linux side (<code>/home/</code>, not <code>/mnt/c/</code>), ask for narrower searches, or run Claude Code natively on Windows. Separate problem: if Claude Code cannot reach the API at all, check <code>/etc/resolv.conf</code> for an unreachable nameserver; WSL can inherit a broken resolver from the host (see <a href="/claude-code-api-error-529-overloaded/#connect">Unable to connect to API</a>).</p>
+</section>
+
+<section class="card faq">
+  <h2>7. A JetBrains IDE on Windows is not detected</h2>
+  <p>WSL2's NAT networking or Windows Firewall blocks the connection. Add a firewall rule for the WSL2 subnet or switch to mirrored networking: see <a href="/claude-code-jetbrains-not-working/">JetBrains plugin not working</a>.</p>
+</section>
+
+<section class="card faq">
+  <h2>8. Something else</h2>
+  <p>Run <code>claude doctor</code>, then check the <a href="/claude-code-troubleshooting/">troubleshooting hub</a>: MCP servers, hooks, settings and permission problems behave the same inside WSL.</p>
+</section>
+
+<section class="card">
+  <h2>Check the setup files while you type</h2>
+  <p>The free <b>Claude Code Setup Lint</b> marks mistakes in <code>.mcp.json</code>, <code>.claude/settings.json</code>, hooks, subagents and skills in VS Code, Cursor and VSCodium. It runs locally and sends nothing anywhere.</p>
+  <p><a class="btn" href="https://github.com/machinebout/claude-setup-lint/tree/main/vscode" rel="noopener">Get the free extension</a>
+  <a class="btn ghost" href="/claude-code-windows-not-working/">Native Windows errors</a></p>
+</section>
+
+<section class="card">
+  <h2>Or have the whole setup done</h2>
+  <p>Send a repository and get a pull request back within 3 days: config fixed, permission rules for your stack, a tested guard hook against dangerous commands, a CLAUDE.md written from your code and a report of every finding. US$49 per repository, full refund if it is late or not as described.</p>
+  <p><a class="btn" href="/claude-code-setup-audit/">See the setup audit</a></p>
+</section>
+
+<footer>Independent, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. Sources: the setup, troubleshooting and JetBrains pages at code.claude.com, read on 19 December 2026.</footer>
+</main>
+</body>
+</html>
