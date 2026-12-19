@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code MCP output too large or saved to a file? MAX_MCP_OUTPUT_TOKENS and the other limits</title>
+<meta name="description" content="Why Claude Code saves a big MCP tool result to a file or cuts it: the 25,000 token default, MAX_MCP_OUTPUT_TOKENS, the 50,000 character limit it does not change, anthropic/maxResultSizeChars, error text trimming and the 16 MiB response cap.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-mcp-output-too-large/">
+<meta property="og:title" content="Claude Code MCP output too large? Every limit and how to raise it">
+<meta property="og:description" content="25,000 tokens by default, MAX_MCP_OUTPUT_TOKENS, a 50,000 character limit it does not change, anthropic/maxResultSizeChars up to 500,000, 16 MiB per response.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-mcp-output-too-large/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+pre{overflow-x:auto;white-space:pre}
+@media (max-width:600px){p code,li code,td code{word-break:break-all}}
+table{border-collapse:collapse;width:100%}
+td,th{border:1px solid rgba(127,127,127,.35);padding:6px 8px;text-align:left;vertical-align:top}
+.tablewrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>Claude Code MCP output <span>too large?</span></h1>
+  <p class="lead">An MCP tool returned a big result and Claude got a file path instead, or the text was cut in the middle. Claude Code has six separate limits; raising the wrong one changes nothing. Facts are from the official MCP documentation as of December 2026.</p>
+</header>
+
+<main class="guide">
+<section class="card">
+  <h2>The limits at a glance</h2>
+  <div class="tablewrap"><table>
+  <tr><th>Limit</th><th>Default</th><th>What happens</th><th>Change it with</th></tr>
+  <tr><td>Token limit per result</td><td>25,000 tokens</td><td>Result saved to a file, Claude gets the path</td><td><code>MAX_MCP_OUTPUT_TOKENS</code></td></tr>
+  <tr><td>Character limit for text results</td><td>50,000 characters</td><td>Result saved to a file, whatever its token count</td><td>Server side only: <code>anthropic/maxResultSizeChars</code> (up to 500,000)</td></tr>
+  <tr><td>Error text (<code>isError: true</code>)</td><td>about 11,000 characters</td><td>Keeps the first 5,000 and last 5,000 characters with a marker between</td><td>Not configurable; return shorter errors</td></tr>
+  <tr><td>HTTP or SSE response</td><td>16 MiB after decompression</td><td>Claude Code stops reading, the request fails</td><td>Server side: paginate</td></tr>
+  <tr><td>WebSocket message</td><td>16 MiB</td><td>Connection closed, calls in progress fail</td><td>Server side: smaller messages</td></tr>
+  <tr><td>Warning in the transcript viewer</td><td>10,000 tokens</td><td>A warning only</td><td>Fixed</td></tr>
+  </table></div>
+</section>
+
+<section class="card faq">
+  <h2>1. Claude gets a file path instead of the result</h2>
+  <p>That is the token limit at work, not an error. When a successful result with no image passes the limit, Claude Code saves it in the session's <code>tool-results</code> folder under <code>~/.claude/projects/</code> and puts a message with the path into the conversation, so Claude reads the file when it needs it. To raise the limit, set the variable in your shell <b>before</b> starting Claude Code:</p>
+<pre>export MAX_MCP_OUTPUT_TOKENS=50000
+claude</pre>
+  <p>In Windows PowerShell: <code>$env:MAX_MCP_OUTPUT_TOKENS = "50000"; claude</code></p>
+</section>
+
+<section class="card faq">
+  <h2>2. You raised MAX_MCP_OUTPUT_TOKENS and it still goes to a file</h2>
+  <p>A second limit applies to text results of a call that finishes in the foreground: past <b>50,000 characters</b> the result is saved to a file whatever its token count, and <code>MAX_MCP_OUTPUT_TOKENS</code> does not move that line. Only the server can: see 3.</p>
+</section>
+
+<section class="card faq">
+  <h2>3. You build the server: raise the limit for one tool</h2>
+  <p>Add <code>_meta["anthropic/maxResultSizeChars"]</code> to the tool's entry in the <code>tools/list</code> response. Claude Code raises that tool's threshold to the value, up to a hard ceiling of 500,000 characters, and users do not need to touch the environment variable for its text results. Good for schemas and file trees that are large by nature.</p>
+<pre>{
+  "name": "get_schema",
+  "description": "Returns the full database schema",
+  "_meta": {
+    "anthropic/maxResultSizeChars": 200000
+  }
+}</pre>
+  <p>Image results still count against <code>MAX_MCP_OUTPUT_TOKENS</code>, with or without the annotation.</p>
+</section>
+
+<section class="card faq">
+  <h2>4. The error message is cut in the middle</h2>
+  <p>When a tool returns <code>isError: true</code>, its text becomes the error Claude sees. Past about 11,000 characters only the first 5,000 and the last 5,000 survive, with a marker saying how many were removed. Put the useful part of an error at its start or end, or return less.</p>
+</section>
+
+<section class="card faq">
+  <h2>5. A remote server's call fails on big answers</h2>
+  <p>For HTTP and SSE servers, one JSON response body or one event over 16 MiB (after decompression) makes Claude Code stop reading and the request fails. For WebSocket servers, one message over 16 MiB closes the connection and fails the calls in flight. The fix is on the server: paginate, or return less per response.</p>
+</section>
+
+<section class="card faq">
+  <h2>6. Images look smaller than the original</h2>
+  <p>PNG, JPEG, GIF and WebP results are shown inline and may be scaled down or compressed. Since v2.1.283 Claude Code also saves the original bytes in the same <code>tool-results</code> folder and gives Claude the path. With <code>--no-session-persistence</code> or <code>CLAUDE_CODE_SKIP_PROMPT_HISTORY</code>, no file is written and Claude only has the inline copy.</p>
+</section>
+
+<section class="card faq">
+  <h2>7. Long calls report somewhere else</h2>
+  <p>A call that Claude Code moved to a background task reports its result through the task notification; the character limit and error trimming above apply to calls that finish in the foreground.</p>
+</section>
+
+<section class="card">
+  <h2>Server not connecting at all?</h2>
+  <p>Output limits only matter once the server runs. If it does not show up in <code>/mcp</code>, start with <a href="/claude-code-mcp-server-not-connecting/">MCP server not connecting: 10 causes</a>, or paste your config into the free <a href="/claude-code-mcp-json/">.mcp.json checker</a>. The free <b>Claude Code Setup Lint</b> extension marks the same mistakes while you type in VS Code, Cursor and VSCodium.</p>
+  <p><a class="btn" href="https://github.com/machinebout/claude-setup-lint/tree/main/vscode" rel="noopener">Get the free extension</a>
+  <a class="btn ghost" href="/claude-code-troubleshooting/">All troubleshooting guides</a></p>
+</section>
+
+<section class="card">
+  <h2>Or have the whole setup done</h2>
+  <p>Send a repository and get a pull request back within 3 days: config fixed, permission rules for your stack, a tested guard hook against dangerous commands, a CLAUDE.md written from your code and a report of every finding. US$49 per repository, full refund if it is late or not as described.</p>
+  <p><a class="btn" href="/claude-code-setup-audit/">See the setup audit</a></p>
+</section>
+
+<footer>Independent, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. Source: the MCP documentation at code.claude.com, read on 19 December 2026.</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code not working on Windows? 'claude' is not recognized and 9 more errors fixed</title>
+<meta name="description" content="Fixes for Claude Code on Windows: 'claude' is not recognized, irm not recognized, the token && is not a valid statement separator, running scripts is disabled, claude.exe missing after an update, Git Bash not found, 32-bit PowerShell and more.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-windows-not-working/">
+<meta property="og:title" content="Claude Code not working on Windows? 10 errors and their fixes">
+<meta property="og:description" content="'claude' is not recognized, wrong install command, execution policy, claude.exe missing after an update, Git Bash not found and more.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-windows-not-working/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+pre{overflow-x:auto;white-space:pre}
+@media (max-width:600px){p code,li code,td code{word-break:break-all}}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>Claude Code <span>not working on Windows?</span></h1>
+  <p class="lead">Find the exact error text below and jump to its fix. Every command here is for Windows PowerShell unless it says CMD. Facts are from the official installation troubleshooting guide as of December 2026.</p>
+</header>
+
+<main class="guide">
+<section class="card faq">
+  <h2>Find your error</h2>
+  <ul>
+    <li><code>'claude' is not recognized as an internal or external command</code> or <code>The term 'claude' is not recognized</code>: <a href="#path">1</a>, then <a href="#update">5</a></li>
+    <li><code>'irm' is not recognized</code>, <code>The token '&amp;&amp;' is not a valid statement separator</code>, <code>A parameter cannot be found that matches parameter name 'fsSL'</code>, <code>'bash' is not recognized</code>: <a href="#wrong">2</a></li>
+    <li><code>running scripts is disabled on this system</code>: <a href="#policy">3</a></li>
+    <li><code>The process cannot access the file ... because it is being used by another process</code>: <a href="#locked">4</a></li>
+    <li><code>claude</code> opens the Desktop app instead of the CLI: <a href="#desktop">6</a></li>
+    <li><code>requires either Git for Windows (for bash) or PowerShell</code>: <a href="#git">7</a></li>
+    <li><code>does not support 32-bit Windows</code>: <a href="#x86">8</a></li>
+    <li>Installed only the VS Code extension and the terminal has no <code>claude</code>: <a href="#vscode">9</a></li>
+    <li>Not sure: <a href="#doctor">10</a></li>
+  </ul>
+</section>
+
+<section class="card faq" id="path">
+  <h2>1. 'claude' is not recognized: the folder is not on PATH</h2>
+  <p>The installer puts the program at <code>%USERPROFILE%\.local\bin\claude.exe</code> and tells you under <code>Setup notes:</code> when that folder is missing from PATH, but it does not change PATH itself. Check the file first:</p>
+<pre>Test-Path "$env:USERPROFILE\.local\bin\claude.exe"</pre>
+  <p><code>False</code> means there is no native install: install it (or see the npm notes in 3). <code>True</code> means the program is there; check PATH:</p>
+<pre>$env:PATH -split ';' | Select-String '\.local\\bin'</pre>
+  <p>No output? Add the folder to your User PATH once:</p>
+<pre>$currentPath = [Environment]::GetEnvironmentVariable('PATH', 'User')
+[Environment]::SetEnvironmentVariable('PATH', "$currentPath;$env:USERPROFILE\.local\bin", 'User')</pre>
+  <p>Open a <b>new</b> terminal and run <code>claude --version</code>. Still not found? A terminal inside VS Code or another editor takes its PATH from the editor: quit and reopen the editor. In CMD, add <code>%USERPROFILE%\.local\bin</code> to the User PATH in System Settings, Environment Variables.</p>
+</section>
+
+<section class="card faq" id="wrong">
+  <h2>2. You ran the install command for another shell</h2>
+  <ul>
+    <li><code>'irm' is not recognized</code>: you are in CMD. Open PowerShell and run <code>irm https://claude.ai/install.ps1 | iex</code>, or stay in CMD and run <code>curl -fsSL https://claude.ai/install.cmd -o install.cmd &amp;&amp; install.cmd &amp;&amp; del install.cmd</code>.</li>
+    <li><code>The token '&amp;&amp;' is not a valid statement separator</code>: you ran the CMD command in PowerShell. Use <code>irm https://claude.ai/install.ps1 | iex</code>.</li>
+    <li><code>A parameter cannot be found that matches parameter name 'fsSL'</code>: you ran the macOS/Linux <code>curl ... | bash</code> line in Windows PowerShell, where <code>curl</code> is an alias for <code>Invoke-WebRequest</code>. Use the PowerShell line above.</li>
+    <li><code>'bash' is not recognized</code>: same mistake, same fix.</li>
+    <li>The script text is printed and nothing installs: you ran only <code>irm https://claude.ai/install.ps1</code>. Add <code>| iex</code>.</li>
+  </ul>
+  <p>Then open a new terminal: <code>claude --version</code> prints a version such as <code>2.1.211 (Claude Code)</code>.</p>
+</section>
+
+<section class="card faq" id="policy">
+  <h2>3. running scripts is disabled on this system (npm installs)</h2>
+  <p>PowerShell's execution policy blocks the <code>npm.ps1</code> and <code>claude.ps1</code> launchers npm creates. Pick one:</p>
+  <ul>
+    <li><code>Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser</code>, then retry.</li>
+    <li>Call <code>npm.cmd</code> and <code>claude.cmd</code> instead; the policy does not cover them.</li>
+    <li>Use the PowerShell installer instead of npm; it installs a binary, not a <code>.ps1</code> script, and the policy does not affect <code>irm ... | iex</code>.</li>
+  </ul>
+</section>
+
+<section class="card faq" id="locked">
+  <h2>4. The process cannot access the file during install</h2>
+  <p>The installer could not write to <code>%USERPROFILE%\.claude\downloads</code>: another install is still running, or antivirus is scanning a half downloaded file. Close the other installer windows, wait for the scan, then:</p>
+<pre>Remove-Item -Recurse -Force "$env:USERPROFILE\.claude\downloads"
+irm https://claude.ai/install.ps1 | iex</pre>
+</section>
+
+<section class="card faq" id="update">
+  <h2>5. 'claude' stopped working right after an update</h2>
+  <p>On Windows an update renames <code>claude.exe</code> to a backup and moves the new one in. If both moves fail, the folder keeps only the backup, named <code>claude.exe.old.</code> plus a timestamp. Rename the newest one back:</p>
+<pre>Get-ChildItem "$env:USERPROFILE\.local\bin\claude.exe.old.*" | Sort-Object Name | Select-Object -Last 1 | Rename-Item -NewName claude.exe</pre>
+  <p>No backup, or still failing: run the installer again. Versions before 2.1.281 could delete the backup too.</p>
+</section>
+
+<section class="card faq" id="desktop">
+  <h2>6. Typing claude opens Claude Desktop</h2>
+  <p>An older Claude Desktop can register a <code>Claude.exe</code> in the <code>WindowsApps</code> folder that comes first on PATH. Update Claude Desktop to the latest version.</p>
+</section>
+
+<section class="card faq" id="git">
+  <h2>7. requires either Git for Windows (for bash) or PowerShell</h2>
+  <p>Git for Windows is optional: without Git Bash, Claude Code uses its PowerShell tool. This error means it found neither.</p>
+  <ul>
+    <li>PowerShell missing from PATH: its default folder is <code>C:\Windows\System32\WindowsPowerShell\v1.0\</code>. Add it, or install PowerShell 7 (<code>pwsh</code>).</li>
+    <li>Git installed but not found: Claude Code looks in <code>C:\Program Files\Git</code>, <code>C:\Program Files (x86)\Git</code>, then the <code>git</code> on PATH. It skips a Git inside the folder you started from, or below it in a path with <code>node_modules</code>, <code>.venv</code> or <code>env</code>.</li>
+    <li>Point it at Git yourself: find it with <code>where.exe git</code>, then set the <code>bin\bash.exe</code> path in settings.json:</li>
+  </ul>
+<pre>{
+  "env": {
+    "CLAUDE_CODE_GIT_BASH_PATH": "C:\\Program Files\\Git\\bin\\bash.exe"
+  }
+}</pre>
+  <p>The file must be named <code>bash.exe</code>, <code>sh.exe</code>, <code>bash</code> or <code>sh</code>. Pointing it at <code>git-bash.exe</code>, or at a path that does not exist, is ignored with a warning you only see with <code>--debug</code>. If the name is right and it still fails, endpoint security (AppLocker, Group Policy, EDR) may block <code>claude.exe</code>, <code>cmd.exe</code> or <code>bash.exe</code>: ask IT to allowlist them.</p>
+</section>
+
+<section class="card faq" id="x86">
+  <h2>8. does not support 32-bit Windows, on a 64-bit PC</h2>
+  <p>You opened <b>Windows PowerShell (x86)</b> from the Start menu, a 32-bit process. In that window run <code>[Environment]::Is64BitOperatingSystem</code>. <code>True</code>: open plain <b>Windows PowerShell</b> and install again. <code>False</code>: the PC runs 32-bit Windows, which Claude Code does not support.</p>
+</section>
+
+<section class="card faq" id="vscode">
+  <h2>9. You installed only the VS Code extension</h2>
+  <p>The extension carries a private copy of the CLI for its own panel and does not put <code>claude</code> on PATH. For the terminal, run the standalone installer as well.</p>
+</section>
+
+<section class="card faq" id="doctor">
+  <h2>10. Still stuck: let Claude Code check itself</h2>
+  <p>If <code>claude</code> starts, run <code>/doctor</code> inside it: it checks the install, settings, extensions and context use, and offers fixes. If it does not start, run <code>claude doctor</code> from the shell. Running but MCP servers, hooks or settings misbehave? See the guides below.</p>
+</section>
+
+<section class="card">
+  <h2>Installed? Now check the setup</h2>
+  <p>The free <b>Claude Code Setup Lint</b> marks mistakes in <code>.mcp.json</code>, <code>.claude/settings.json</code>, subagents and skills while you type in VS Code, Cursor and VSCodium, with one click fixes for the common ones. It runs locally and sends nothing anywhere.</p>
+  <p><a class="btn" href="https://github.com/machinebout/claude-setup-lint/tree/main/vscode" rel="noopener">Get the free extension</a>
+  <a class="btn ghost" href="/claude-code-mcp-server-not-connecting/">MCP server not connecting?</a>
+  <a class="btn ghost" href="/claude-code-settings-not-applied/">Settings not applied?</a></p>
+</section>
+
+<section class="card">
+  <h2>Or have the whole setup done</h2>
+  <p>Send a repository and get a pull request back within 3 days: config fixed, permission rules for your stack, a tested guard hook against dangerous commands, a CLAUDE.md written from your code and a report of every finding. US$49 per repository, full refund if it is late or not as described.</p>
+  <p><a class="btn" href="/claude-code-setup-audit/">See the setup audit</a>
+  <a class="btn ghost" href="/claude-code-troubleshooting/">All troubleshooting guides</a></p>
+</section>
+
+<footer>Independent, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. Source: the installation troubleshooting guide at code.claude.com, read on 19 December 2026.</footer>
+</main>
+</body>
+</html>

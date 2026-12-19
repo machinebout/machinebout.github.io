@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code troubleshooting: find your problem, get the fix (10 guides)</title>
+<meta name="description" content="Claude Code troubleshooting by symptom: install errors on Windows, MCP servers not connecting or output too large, hooks not running, permission rules ignored, settings, CLAUDE.md, subagents, skills and plugins.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-troubleshooting/">
+<meta property="og:title" content="Claude Code troubleshooting: 10 guides by symptom">
+<meta property="og:description" content="Install errors, MCP servers, hooks, permissions, settings, CLAUDE.md, subagents, skills and plugins.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-troubleshooting/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+.hubgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.hubgrid .item{display:block;padding:12px;border:1px solid rgba(127,127,127,.35);border-radius:10px;text-decoration:none}
+.hubgrid .item span{display:block;margin-top:4px;opacity:.8;font-size:.92em}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>Claude Code <span>troubleshooting</span></h1>
+  <p class="lead">Pick the symptom. Each guide lists the causes in the order worth checking, with the exact commands and file names. All facts come from the official Claude Code documentation, read in December 2026.</p>
+</header>
+
+<main class="guide">
+<section class="card faq">
+  <h2>Three checks before anything else</h2>
+  <ul>
+    <li><code>/doctor</code> inside Claude Code checks the installation, settings, extensions and context use, and offers fixes you confirm. If <code>claude</code> will not start, run <code>claude doctor</code> from your shell.</li>
+    <li><code>/mcp</code> shows the status of every MCP server.</li>
+    <li><code>claude --safe-mode</code> starts with your customizations off (CLAUDE.md, skills, plugins, hooks, MCP servers, custom agents and more) while login, model, built-in tools and permissions work normally; if the problem goes away, one of those is the cause.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>Guides</h2>
+  <div class="hubgrid">
+  <a class="item" href="/claude-code-windows-not-working/"><em>GUIDE</em><br><b>Claude Code not working on Windows</b><span>&#x27;claude&#x27; is not recognized, wrong install command, execution policy, claude.exe missing after an update, Git Bash not found.</span></a>
+  <a class="item" href="/claude-code-mcp-server-not-connecting/"><em>GUIDE</em><br><b>MCP server not connecting</b><span>Server missing from /mcp, failed status, wrong file or key, scope, approval, start timeout.</span></a>
+  <a class="item" href="/claude-code-mcp-output-too-large/"><em>GUIDE</em><br><b>MCP output too large or saved to a file</b><span>MAX_MCP_OUTPUT_TOKENS, the 50,000 character limit it does not change, maxResultSizeChars, 16 MiB responses.</span></a>
+  <a class="item" href="/claude-code-hook-not-running/"><em>GUIDE</em><br><b>Hook not running</b><span>Misspelled event names, ignored matchers, exit 1 instead of 2, timeouts in seconds, all 35 events.</span></a>
+  <a class="item" href="/claude-code-permission-rule-not-working/"><em>GUIDE</em><br><b>Permission rule not working</b><span>Allow or deny rules ignored, rule syntax, precedence, Bash patterns, paths.</span></a>
+  <a class="item" href="/claude-code-settings-not-applied/"><em>GUIDE</em><br><b>settings.json not applied</b><span>Precedence, a broken file, keys a project file cannot set, trust, keys read only at start.</span></a>
+  <a class="item" href="/claude-md-not-working/"><em>GUIDE</em><br><b>CLAUDE.md ignored</b><span>Wrong folder, subfolder files that load later, AGENTS.md, imports, size limits, conflicts.</span></a>
+  <a class="item" href="/claude-code-subagent-not-showing-up/"><em>GUIDE</em><br><b>Subagent not showing up</b><span>Missing name, wrong folder, frontmatter mistakes, reload, tools list.</span></a>
+  <a class="item" href="/claude-code-skill-not-loading/"><em>GUIDE</em><br><b>Skill not loading</b><span>Folder layout, SKILL.md frontmatter, description, name rules, plugin namespaces.</span></a>
+  <a class="item" href="/claude-code-plugin-not-loading/"><em>GUIDE</em><br><b>Plugin not loading</b><span>Namespaced names, reload, marketplace never added, enabled but not installed, scope overrides.</span></a>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Catch these mistakes before they cost you an hour</h2>
+  <p>The free <b>Claude Code Setup Lint</b> marks mistakes in <code>.mcp.json</code>, <code>.claude/settings.json</code>, hooks, subagents and skills while you type in VS Code, Cursor and VSCodium, with one click fixes for the common ones. Also a command line tool, MCP server and GitHub Action. It runs locally and sends nothing anywhere.</p>
+  <p><a class="btn" href="https://github.com/machinebout/claude-setup-lint/tree/main/vscode" rel="noopener">Get the free extension</a>
+  <a class="btn ghost" href="/claude-code-mcp-json/">.mcp.json checker</a>
+  <a class="btn ghost" href="/claude-code-hooks/">Hooks generator</a></p>
+</section>
+
+<section class="card">
+  <h2>Or have the whole setup done</h2>
+  <p>Send a repository and get a pull request back within 3 days: config fixed, permission rules for your stack, a tested guard hook against dangerous commands, a CLAUDE.md written from your code and a report of every finding. US$49 per repository, full refund if it is late or not as described.</p>
+  <p><a class="btn" href="/claude-code-setup-audit/">See the setup audit</a></p>
+</section>
+
+<footer>Independent, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. Sources: the documentation at code.claude.com, read in December 2026.</footer>
+</main>
+</body>
+</html>
