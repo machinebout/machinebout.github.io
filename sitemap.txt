@@ -45,3 +45,4 @@ https://machinebout.github.io/claude-code-auto-mode-cannot-determine-safety/
 https://machinebout.github.io/claude-code-usage-limit-too-fast/
 https://machinebout.github.io/claude-code-jetbrains-not-working/
 https://machinebout.github.io/claude-code-wsl-not-working/
+https://machinebout.github.io/claude-code-sandbox-not-working/

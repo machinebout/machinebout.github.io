@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code sandbox not working? Only the Dependencies tab, Read-only file system, Could not resolve host and 7 more</title>
+<meta name="description" content="Fixes for the Claude Code Bash sandbox: /sandbox shows only the Dependencies tab (bubblewrap, socat), sandbox not running on Windows, Read-only file system, Could not resolve host, allowWrite and allowedDomains, excludedCommands, unsandboxed retries, Sandbox not running in /status, and how to test it.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-sandbox-not-working/">
+<meta property="og:title" content="Claude Code sandbox not working? 10 fixes">
+<meta property="og:description" content="Missing bubblewrap or socat, Windows, Read-only file system, Could not resolve host, allowWrite, allowedDomains, excludedCommands.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-sandbox-not-working/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+pre{overflow-x:auto;white-space:pre-wrap}
+@media (max-width:600px){p code,li code{overflow-wrap:anywhere}}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>Claude Code sandbox <span>not working?</span></h1>
+  <p class="lead">The Bash sandbox limits which folders and hosts Claude's shell commands can reach. When it will not start, or blocks something your tools need, these are the fixes. Facts are from the official sandbox setup page as of December 2026.</p>
+</header>
+<!--topcta2-->
+<p class="topcta" style="box-sizing:border-box;width:calc(100% - 40px);max-width:900px;margin:0 auto 18px;padding:10px 14px;border:1px solid rgba(127,127,127,.35);border-radius:10px">Short on time? Send us the repository and get the whole Claude Code setup fixed in a pull request within 3 days: US$49, full refund if late. <a href="/claude-code-setup-audit/">See the setup audit</a>.</p>
+
+<main class="guide">
+<section class="card faq">
+  <h2>1. /sandbox shows only the Dependencies tab</h2>
+  <p>A program the sandbox needs is missing; the tab marks which. On Linux and WSL2 install bubblewrap and socat, then restart Claude Code (macOS needs nothing):</p>
+<pre>sudo apt-get install bubblewrap socat</pre>
+  <p>On Ubuntu, AppArmor can stop bubblewrap from starting; the tab reports that case too.</p>
+</section>
+
+<section class="card faq">
+  <h2>2. On Windows</h2>
+  <p>The sandbox is not supported on native Windows or WSL1. Run Claude Code in WSL2 and install the Linux packages above. See <a href="/claude-code-wsl-not-working/">Claude Code on WSL</a>.</p>
+</section>
+
+<section class="card faq">
+  <h2>3. Commands run outside the sandbox when it is unavailable</h2>
+  <p>By default, when the sandbox is unavailable (for example bubblewrap is missing), commands simply run outside it. <code>/status</code> shows a <b>Sandbox not running</b> line with the reason (v2.1.327+). To make Claude Code refuse to start instead, set <code>sandbox.failIfUnavailable</code> to <code>true</code> in <code>~/.claude/settings.json</code>.</p>
+</section>
+
+<section class="card faq">
+  <h2>4. Test that it really works</h2>
+  <p>In a project with sandboxing on (not your home folder), switch to Manual mode and ask Claude to run <code>touch ~/sandbox-probe</code> and <code>curl --noproxy '*' https://example.com</code>. Decline any unsandboxed retry. Expect <code>Read-only file system</code> (Linux, WSL2) or <code>Operation not permitted</code> (macOS), and <code>Could not resolve host</code>. If <code>~/sandbox-probe</code> appears, delete it and check <code>/sandbox</code>. Other modes can approve a retry outside the sandbox, which is why the test needs Manual mode.</p>
+</section>
+
+<section class="card faq">
+  <h2>5. A tool fails with Read-only file system</h2>
+  <p>It writes a cache or build output outside the project. Allow that folder (create it first on Linux and WSL2):</p>
+<pre>{
+  "sandbox": {
+    "filesystem": {
+      "allowWrite": ["~/.cache/my-tool", "/tmp/build"]
+    }
+  }
+}</pre>
+  <p>Keep allowed folders off your <code>$PATH</code> and away from shell startup files such as <code>~/.bashrc</code>: a program written there could later run outside the sandbox.</p>
+</section>
+
+<section class="card faq">
+  <h2>6. A tool fails with Could not resolve host</h2>
+  <p>Allow the host in <code>sandbox.network.allowedDomains</code> (<code>example.com</code> matches only that host, <code>*.example.com</code> its subdomains). In Manual mode, the <b>Network request outside of sandbox</b> prompt's <b>Yes</b> allows a host for the session. Avoid broad hosts such as <code>github.com</code>: a command can send anything it reads to an allowed host.</p>
+<pre>{
+  "sandbox": {
+    "network": {
+      "allowedDomains": ["example.com", "*.example.com"]
+    }
+  }
+}</pre>
+</section>
+
+<section class="card faq">
+  <h2>7. Commands reach hosts you never allowed</h2>
+  <p>By default your permission mode decides about hosts outside the list, so the network is reachable even with none allowed. Set <code>sandbox.network.strictAllowlist</code> to <code>true</code> to refuse them with no prompt.</p>
+</section>
+
+<section class="card faq">
+  <h2>8. A program only works outside the sandbox</h2>
+  <p>First try allowing the folders and hosts it needs. If that is not enough, exclude a narrow pattern, for example <code>"excludedCommands": ["docker compose *"]</code> under <code>sandbox</code>. An excluded command runs with no sandbox limits and only your permission rules and mode stand in its way. Some forms stay sandboxed (for example after <code>&amp;&amp;</code>), and on Linux and WSL2 the list is ignored while <code>CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1</code>.</p>
+</section>
+
+<section class="card faq">
+  <h2>9. Claude keeps asking to rerun commands unsandboxed</h2>
+  <p>After a failure Claude can ask for an <b>unsandboxed</b> retry; an allow rule, auto mode's classifier or <code>bypassPermissions</code> can approve it with no prompt. To keep retries inside, turn on <b>Strict sandbox mode</b> on the Overrides tab of <code>/sandbox</code>, or set <code>sandbox.allowUnsandboxedCommands</code> to <code>false</code>.</p>
+</section>
+
+<section class="card faq">
+  <h2>10. Auto-allow and auto mode are different things</h2>
+  <p><b>Auto-allow</b> is a sandbox mode that approves most sandboxed Bash commands; <b>auto mode</b> is a permission mode with a classifier. In v2.1.345 and later, auto-allow does not approve commands in auto mode. With auto-allow, commands can change or delete files with no prompt in folders the sandbox may write to. Turned sandboxing on while in auto mode? Restart Claude Code. More on modes: <a href="/claude-code-auto-mode-turn-off/">auto mode guide</a>.</p>
+</section>
+
+<section class="card">
+  <h2>Check sandbox and permission settings while you type</h2>
+  <p>The free <b>Claude Code Setup Lint</b> marks mistakes in <code>.claude/settings.json</code>, hooks, <code>.mcp.json</code>, subagents and skills in VS Code, Cursor and VSCodium. It runs locally and sends nothing anywhere.</p>
+  <p><a class="btn" href="https://github.com/machinebout/claude-setup-lint/tree/main/vscode" rel="noopener">Get the free extension</a>
+  <a class="btn ghost" href="/claude-code-troubleshooting/">All troubleshooting guides</a></p>
+</section>
+
+<section class="card">
+  <h2>Or have the whole setup done</h2>
+  <p>Send a repository and get a pull request back within 3 days: config fixed, permission rules for your stack, a tested guard hook against dangerous commands, a CLAUDE.md written from your code and a report of every finding. US$49 per repository, full refund if it is late or not as described.</p>
+  <p><a class="btn" href="/claude-code-setup-audit/">See the setup audit</a></p>
+</section>
+
+<footer>Independent, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. Source: the sandbox setup page at code.claude.com, read on 19 December 2026.</footer>
+</main>
+</body>
+</html>
