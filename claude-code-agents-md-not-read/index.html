@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code not reading AGENTS.md? 8 reasons and the setting that fixes it</title>
+<meta name="description" content="Why Claude Code ignores your AGENTS.md: a CLAUDE.md or CLAUDE.local.md wins by default, a version before v2.1.277, the first session after an upgrade, a disabled built-in plugin, files it never reads, and the Project instructions setting (claude-md-and-agents-md).">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-agents-md-not-read/">
+<meta property="og:title" content="Claude Code not reading AGENTS.md? 8 reasons">
+<meta property="og:description" content="CLAUDE.md wins by default, CLAUDE.local.md counts too, version and plugin checks, and the Project instructions setting.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-agents-md-not-read/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+pre{overflow-x:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%}
+td,th{border:1px solid rgba(127,127,127,.35);padding:6px 8px;text-align:left;vertical-align:top}
+.tablewrap{overflow-x:auto}
+@media (max-width:600px){p code,li code,td code{overflow-wrap:anywhere}}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>Claude Code not reading <span>AGENTS.md?</span></h1>
+  <p class="lead">Claude Code can read <code>AGENTS.md</code> as your project instructions, so a repository set up for other coding agents works without a <code>CLAUDE.md</code>. But by default it reads only one of the two. Here is when it skips <code>AGENTS.md</code> and how to change that, from the official memory page as of December 2026.</p>
+</header>
+<!--topcta2-->
+<p class="topcta" style="box-sizing:border-box;width:calc(100% - 40px);max-width:900px;margin:0 auto 18px;padding:10px 14px;border:1px solid rgba(127,127,127,.35);border-radius:10px">Short on time? Send us the repository and get the whole Claude Code setup fixed in a pull request within 3 days: US$49, full refund if late. <a href="/claude-code-setup-audit/">See the setup audit</a>.</p>
+
+<main class="guide">
+<section class="card faq">
+  <h2>1. You also have a CLAUDE.md (the default rule)</h2>
+  <p>By default Claude reads <code>AGENTS.md</code> only when there is no <code>CLAUDE.md</code> in your working directory or above it.</p>
+  <div class="tablewrap"><table>
+  <tr><th>Your repository has</th><th>Claude reads</th></tr>
+  <tr><td><code>AGENTS.md</code>, and no <code>CLAUDE.md</code> or <code>CLAUDE.local.md</code> in the working directory or above</td><td>Your <code>AGENTS.md</code></td></tr>
+  <tr><td><code>AGENTS.md</code> and a <code>CLAUDE.md</code> or <code>CLAUDE.local.md</code> in the working directory or above</td><td>Your <code>CLAUDE.md</code> files only</td></tr>
+  <tr><td>A <code>CLAUDE.md</code> that imports <code>AGENTS.md</code></td><td>Your <code>CLAUDE.md</code>, with <code>AGENTS.md</code> included through the import</td></tr>
+  </table></div>
+  <p>Files that count: <code>CLAUDE.md</code>, <code>.claude/CLAUDE.md</code> or <code>CLAUDE.local.md</code> in the working directory or a directory above it. Files that do <b>not</b> count and keep loading alongside <code>AGENTS.md</code>: your <code>~/.claude/CLAUDE.md</code>, your organization's managed <code>CLAUDE.md</code>, and <code>.claude/rules/</code> files.</p>
+</section>
+
+<section class="card faq">
+  <h2>2. Your personal CLAUDE.local.md switched it off</h2>
+  <p>Because <code>CLAUDE.local.md</code> counts, adding one for your own uncommitted notes in a project that relies on <code>AGENTS.md</code> stops Claude from reading <code>AGENTS.md</code> for you. Keep both with the setting in the next section (<code>claude-md-and-agents-md</code>).</p>
+</section>
+
+<section class="card faq">
+  <h2>3. Make Claude read both: the Project instructions setting</h2>
+  <p>Type <code>/config</code> in a terminal session and set <b>Project instructions</b>:</p>
+  <div class="tablewrap"><table>
+  <tr><th>Value</th><th>What Claude reads</th></tr>
+  <tr><td><code>claude-md-or-agents-md</code></td><td>The default: <code>CLAUDE.md</code> files, or <code>AGENTS.md</code> when no <code>CLAUDE.md</code> or <code>CLAUDE.local.md</code> exists in the working directory or above</td></tr>
+  <tr><td><code>claude-md-and-agents-md</code></td><td>Both, each directory's <code>CLAUDE.md</code> files first and its <code>AGENTS.md</code> after them. An <code>AGENTS.md</code> already loaded through an import or symlink is not read twice</td></tr>
+  <tr><td><code>claude-md</code></td><td><code>CLAUDE.md</code> files only</td></tr>
+  <tr><td><code>managed-only</code></td><td>Only the managed <code>CLAUDE.md</code> and auto memory at launch</td></tr>
+  </table></div>
+  <p>Or in a settings file. Claude Code reads this entry from <code>~/.claude/settings.json</code>, a <code>--settings</code> file or managed settings, and <b>ignores it in project and local settings files</b>:</p>
+<pre>{
+  "pluginConfigs": {
+    "cc-plugin-agents-md@builtin": {
+      "options": { "instructionFiles": "claude-md-and-agents-md" }
+    }
+  }
+}</pre>
+  <p>Before v2.1.285 the plugin ID was <code>agents-md@builtin</code> and an entry under <code>cc-plugin-agents-md@builtin</code> was ignored; v2.1.285 and later read either ID. The change applies from your next message and in every new session.</p>
+</section>
+
+<section class="card faq">
+  <h2>4. Your Claude Code is older than v2.1.277</h2>
+  <p>Reading <code>AGENTS.md</code> directly needs v2.1.277 or later. On older versions Claude reads <code>CLAUDE.md</code> files only, and <b>Project instructions</b> does not appear in <code>/config</code>. Before v2.1.281, some sessions (such as those on Amazon Bedrock or with telemetry disabled) also read <code>CLAUDE.md</code> only. Update Claude Code.</p>
+</section>
+
+<section class="card faq">
+  <h2>5. It is the first session after an upgrade</h2>
+  <p>In some cases, the first session after you upgrade from v2.1.276 or earlier reads <code>CLAUDE.md</code> only. Claude reads <code>AGENTS.md</code> from your next session on.</p>
+</section>
+
+<section class="card faq">
+  <h2>6. The built-in plugin is disabled</h2>
+  <p>If you used <code>/plugin</code> to disable the built-in plugin that reads <code>AGENTS.md</code>, Claude reads <code>CLAUDE.md</code> files only. Turn it back on.</p>
+</section>
+
+<section class="card faq">
+  <h2>7. The file has a name Claude Code never reads</h2>
+  <p>Not read: <code>AGENTS.local.md</code>, <code>AGENTS.override.md</code>, or anything under a <code>.agents/</code> directory. Read at session start: every <code>AGENTS.md</code> and <code>.claude/AGENTS.md</code> in the working directory and above. A subdirectory's <code>AGENTS.md</code> loads when Claude opens a file there with the Read tool and that subdirectory has none of the three <code>CLAUDE.md</code> files of its own.</p>
+</section>
+
+<section class="card faq">
+  <h2>8. Your CLAUDE.md only tells Claude to read it</h2>
+  <p>A <code>CLAUDE.md</code> that says in words "read AGENTS.md" works only if Claude decides to open the file. Replace the sentence with an import, or delete the <code>CLAUDE.md</code> so Claude reads <code>AGENTS.md</code> directly:</p>
+<pre>@AGENTS.md
+
+## Claude Code
+
+Use plan mode for changes under src/billing/.</pre>
+  <p>Old workarounds: a <code>SessionStart</code> hook that prints <code>AGENTS.md</code> now adds a second copy, so remove it. A symlinked <code>CLAUDE.md</code> is read once either way, but on Windows prefer the import: creating a symlink needs Administrator rights or Developer Mode, and Git checks a committed symlink out as a plain text file unless <code>core.symlinks</code> is enabled. If an import does not load, see <a href="/claude-md-import-not-working/">CLAUDE.md @import not working</a>.</p>
+</section>
+
+<section class="card faq">
+  <h2>Check what loaded</h2>
+  <p>Run <code>/context all</code> in your next session and look under <b>Memory files</b>.</p>
+</section>
+
+<section class="card">
+  <h2>Catch broken imports while you type</h2>
+  <p>The free <b>Claude Code Setup Lint</b> extension underlines <code>@path</code> imports in <code>CLAUDE.md</code>, <code>CLAUDE.local.md</code> and <code>AGENTS.md</code> that point to a missing file or will not load, and checks <code>.mcp.json</code>, settings, hooks, subagents and skills. It runs locally and sends nothing anywhere.</p>
+  <p><a class="btn" href="https://github.com/machinebout/claude-setup-lint/tree/main/vscode" rel="noopener">Get the free extension</a>
+  <a class="btn ghost" href="/claude-code-troubleshooting/">All troubleshooting guides</a></p>
+</section>
+
+<section class="card">
+  <h2>Or have the whole setup done</h2>
+  <p>Send a repository and get a pull request back within 3 days: config fixed, permission rules for your stack, a tested guard hook against dangerous commands, a CLAUDE.md written from your code and a report of every finding. US$49 per repository, full refund if it is late or not as described.</p>
+  <p><a class="btn" href="/claude-code-setup-audit/">See the setup audit</a></p>
+</section>
+
+<footer>Independent, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. Source: the memory page at code.claude.com, read on 19 December 2026.</footer>
+</main>
+</body>
+</html>
