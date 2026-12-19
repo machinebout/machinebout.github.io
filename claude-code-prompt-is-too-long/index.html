@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code "Prompt is too long" or "Context limit reached"? How to get the session back</title>
+<meta name="description" content="Fix Claude Code's Prompt is too long, Context limit reached, Not enough messages to compact, Autocompact is thrashing and Context exceeds the token limit: what each means, /compact vs /clear, /context, MCP tools and CLAUDE.md size.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-prompt-is-too-long/">
+<meta property="og:title" content="Claude Code Prompt is too long? Get the session back">
+<meta property="og:description" content="Context limit reached, Not enough messages to compact, Autocompact is thrashing: what each means and what to run.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-prompt-is-too-long/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+pre{overflow-x:auto;white-space:pre-wrap}
+@media (max-width:600px){p code,li code{word-break:break-all}}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>Claude Code <span>Prompt is too long?</span></h1>
+  <p class="lead">The conversation plus everything sent with it no longer fits the model's context window. In a session it reads <code>Context limit reached &middot; /compact or /clear to continue</code>; in <code>claude -p</code> output it stays <code>Prompt is too long</code>. Facts are from the official error reference as of December 2026.</p>
+</header>
+
+<main class="guide">
+<section class="card faq">
+  <h2>1. The quick way out</h2>
+  <ul>
+    <li><code>/compact</code> summarizes earlier turns and frees space; you keep working in the same session.</li>
+    <li><code>/clear</code> starts fresh when the earlier conversation is no longer needed.</li>
+    <li>Then run <code>/context</code> to see what fills the window: system prompt, tools, memory files and messages.</li>
+  </ul>
+</section>
+
+<section class="card faq">
+  <h2>2. /compact says Not enough messages to compact.</h2>
+  <p>The conversation is a single exchange, so there is nothing earlier to summarize: the space is taken by that one prompt plus what Claude Code sends with every request. Run <code>/clear</code> and send again with less pasted text or smaller files, or shrink the tool definitions and memory files (4 and 5). The longer messages tell you which: <code>this conversation's own content is most of it</code> means your paste or files; <code>the rest is system prompt, tool definitions, and attachment content</code> means the setup.</p>
+</section>
+
+<section class="card faq">
+  <h2>3. Prompt is too long &middot; automatic compaction failed: ...</h2>
+  <p>Auto-compact ran and hit another error, such as an unavailable model or a failed sign in. Fix the named error first; <code>/compact</code> fails the same way until you do. With a custom <code>ANTHROPIC_BASE_URL</code>, set the model's real context window or update to v2.1.299 or later.</p>
+</section>
+
+<section class="card faq">
+  <h2>4. Too many MCP tools</h2>
+  <p>Every connected MCP server adds its tool definitions to each request. Turn off the ones you are not using with <code>/mcp disable &lt;name&gt;</code>. (On v2.1.305 only, with many MCP tools on a direct API connection, this error could hide an unrelated 400 or 422 error: update to v2.1.306 or later.)</p>
+</section>
+
+<section class="card faq">
+  <h2>5. A large CLAUDE.md</h2>
+  <p>Memory files load into every session. Trim large <code>CLAUDE.md</code> files, or move instructions into path scoped rules that load only when Claude works on matching files. See <a href="/claude-md-not-working/">CLAUDE.md not working</a> for how loading works.</p>
+</section>
+
+<section class="card faq">
+  <h2>6. Auto-compact is off</h2>
+  <p>It is on by default and normally prevents this error. If the line ends with <code>auto-compact is off &middot; /config to turn it on</code>, switch it on in <code>/config</code> (it writes <code>autoCompactEnabled</code> to user settings). It may also be off through <code>DISABLE_AUTO_COMPACT</code>, <code>DISABLE_COMPACT</code>, or <code>autoCompactEnabled: false</code> in project or managed settings, and then <code>/config</code> shows no hint. Keeping it off? Run <code>/compact</code> yourself before the window fills.</p>
+</section>
+
+<section class="card faq">
+  <h2>7. Autocompact is thrashing: the context refilled to the limit...</h2>
+  <p>Compaction worked, but the window filled up again several times in a row, often from one large file or tool output.</p>
+  <ul>
+    <li>Ask Claude to read the big file in parts (a line range or one function).</li>
+    <li><code>/compact</code> with a focus that drops the large output, for example <code>/compact keep only the plan and the diff</code>.</li>
+    <li>Move the large file work to a subagent, which has its own context window.</li>
+    <li>Run <code>/autocompact</code>; if it shows <code>auto (400k tokens)</code>, <code>/autocompact 1M</code> raises the window to 1M, then resend.</li>
+    <li><code>/clear</code> if the earlier conversation is not needed. Back after a clear? Compare the <code>Messages</code> row of <code>/context</code> with the rest: if Messages is largest, it is the file or output again; if the rest is larger, trim what loads at startup (4 and 5).</li>
+  </ul>
+</section>
+
+<section class="card faq">
+  <h2>8. /context says Context exceeds the 200k-token limit</h2>
+  <p>With auto-compact on (the default), just send your next message. With it off, run <code>/compact</code> or <code>/clear</code>; until then messages fail. The form <code>Context is ... past the 200k-token compaction window</code> appears on 1M context models, where requests past that line can still succeed: <code>/compact</code> in a multi turn conversation frees space.</p>
+</section>
+
+<section class="card faq">
+  <h2>9. You stopped Claude while it was compacting</h2>
+  <p>The conversation is unchanged and still too large. Run <code>/compact</code> and send your message again; v2.1.304 and later no longer end the turn with this error at that moment.</p>
+</section>
+
+<section class="card faq">
+  <h2>10. Request too large is a different limit</h2>
+  <p>That one is the API's 32 MB limit on the raw request body, before any token counting, usually from large pasted content, tool results or attachments. Big MCP results have their own limits: see <a href="/claude-code-mcp-output-too-large/">MCP output too large</a>.</p>
+</section>
+
+<section class="card">
+  <h2>Keep the setup lean</h2>
+  <p>The free <b>Claude Code Setup Lint</b> marks mistakes in <code>.mcp.json</code>, <code>.claude/settings.json</code>, hooks, subagents and skills while you type in VS Code, Cursor and VSCodium. It runs locally and sends nothing anywhere.</p>
+  <p><a class="btn" href="https://github.com/machinebout/claude-setup-lint/tree/main/vscode" rel="noopener">Get the free extension</a>
+  <a class="btn ghost" href="/claude-code-troubleshooting/">All troubleshooting guides</a></p>
+</section>
+
+<section class="card">
+  <h2>Or have the whole setup done</h2>
+  <p>Send a repository and get a pull request back within 3 days: config fixed, permission rules for your stack, a tested guard hook against dangerous commands, a CLAUDE.md written from your code and a report of every finding. US$49 per repository, full refund if it is late or not as described.</p>
+  <p><a class="btn" href="/claude-code-setup-audit/">See the setup audit</a></p>
+</section>
+
+<footer>Independent, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. Sources: the error reference and troubleshooting pages at code.claude.com, read on 19 December 2026.</footer>
+</main>
+</body>
+</html>
