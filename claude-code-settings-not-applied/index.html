@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code settings.json not applied? 10 reasons a setting is ignored</title>
+<meta name="description" content="You changed .claude/settings.json and nothing happened? Ten reasons a Claude Code setting does not apply: precedence, a broken file, keys a project file cannot set, trust, environment variables, keys read only at start, and how to check with /status and claude doctor.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-settings-not-applied/">
+<meta property="og:title" content="Claude Code settings.json not applied? 10 reasons">
+<meta property="og:description" content="Precedence, broken JSON, keys a project file cannot set, trust, environment variables and keys read only at start.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-settings-not-applied/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+pre{overflow-x:auto}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>Claude Code settings <span>not applied?</span></h1>
+  <p class="lead">You saved a key in <code>settings.json</code> and Claude Code behaves as if you had not. These are the ten reasons, in the order worth checking. Facts are from the official settings reference as of December 2026.</p>
+</header>
+
+<main class="guide">
+<section class="card faq">
+  <h2>First: what did Claude Code load?</h2>
+  <p>Run <code>/status</code>: the <code>Setting sources</code> line lists the files in use (User settings, Project local settings and so on, empty files skipped). Run <code>claude doctor</code> in your terminal to list every settings entry Claude Code rejected.</p>
+</section>
+
+<section class="card faq">
+  <h2>1. The file is broken</h2>
+  <p>Settings files are strict JSON: a <code>//</code> comment or a trailing comma is a syntax error. Invalid JSON or a value the schema rejects gives a <b>Settings Error</b> at the next start, and you may continue without that file. A bad single entry, such as a malformed permission rule or an unknown hook event name, gives a <b>Settings Warning</b>: that entry is skipped and the rest stays in effect. In a <code>claude -p</code> run there is no dialog; the skipped files and entries are printed on stderr.</p>
+  <p>Add <code>"$schema": "https://json.schemastore.org/claude-code-settings.json"</code> at the top for completion and inline checks in your editor (the schema can lag behind the newest keys).</p>
+</section>
+
+<section class="card faq">
+  <h2>2. A higher level sets the same key</h2>
+  <p>Highest first: managed settings, then <code>--settings</code> on the command line, then <code>.claude/settings.local.json</code>, then <code>.claude/settings.json</code>, then <code>~/.claude/settings.json</code>. A key at a higher level wins. So your team's project file beats your user file; put your own value in <code>.claude/settings.local.json</code> to win back in that project.</p>
+</section>
+
+<section class="card faq">
+  <h2>3. An environment variable or a flag overrides it</h2>
+  <p>Environment variables are not a level in that stack; it is decided per key. <code>ANTHROPIC_MODEL</code> exported in your shell beats the <code>model</code> key in any file, and <code>--model</code> beats both for one session. Check the key's entry in the settings reference.</p>
+</section>
+
+<section class="card faq">
+  <h2>4. Lists add up instead of replacing</h2>
+  <p>A list key such as <code>permissions.allow</code> set in several files is combined, not replaced, so you cannot remove another file's entry from yours. (A few model keys have their own rules.) To block something another file allows, use a deny or ask rule, which beats allow.</p>
+</section>
+
+<section class="card faq">
+  <h2>5. That key cannot be set from a project file</h2>
+  <p>Some keys only work from user, local or managed settings, and <code>Global config</code> keys only from <code>~/.claude.json</code>. For example <code>permissions.defaultMode</code> set to <code>auto</code> or <code>bypassPermissions</code> does not take effect from project or local settings; set it in user settings or pass <code>--permission-mode</code>. The Scope column of the settings index says where each key works.</p>
+</section>
+
+<section class="card faq">
+  <h2>6. It waits for the folder to be trusted</h2>
+  <p>From a committed <code>.claude/settings.json</code>, <code>permissions.allow</code> rules, <code>permissions.additionalDirectories</code>, <code>extraKnownMarketplaces</code> and most <code>env</code> values apply only after each person trusts the folder. Deny and ask rules apply at once.</p>
+</section>
+
+<section class="card faq">
+  <h2>7. You started Claude Code in another folder</h2>
+  <p>The shared <code>.claude/settings.json</code> is read from the session's primary working directory. To use a file committed at the repository root, start Claude Code there. Your local file is usually kept at the repository root, but next to the shared file on Windows, outside git, or when the repository root is your home folder.</p>
+</section>
+
+<section class="card faq">
+  <h2>8. The key is read only at start</h2>
+  <p>Most edits apply to the running session (including <code>permissions</code> and <code>hooks</code>), but some keys are read once at start. For <code>model</code> use <code>/model</code>, for <code>effortLevel</code> use <code>/effort</code>, or start a new session.</p>
+</section>
+
+<section class="card faq">
+  <h2>9. Your organization decides it</h2>
+  <p>Nothing in your files overrides a managed key. <code>/status</code> names the managed source in <code>Setting sources</code>. A few safety keys work the other way round: a stricter value from any file is kept even if managed settings say otherwise.</p>
+</section>
+
+<section class="card faq">
+  <h2>10. "Yes, and don't ask again" still asks</h2>
+  <p>That choice saves an <code>allow</code> rule in your <code>.claude/settings.local.json</code>, and an allow rule never outranks an <code>ask</code> rule from a project or managed file. See <a href="/claude-code-permission-rule-not-working/">why a permission rule is ignored</a>.</p>
+</section>
+
+<section class="card">
+  <h2>Catch these while you type</h2>
+  <p><b>Claude Code Setup Lint</b> is a free extension for VS Code, Cursor and VSCodium. In settings files it marks permission rules Claude Code skips or never matches, misspelled hook event names (with a one click rename) and hook handlers without a <code>type</code>, and completes hook event names as you type. It also checks subagents, skills and <code>.mcp.json</code>, locally, sending nothing anywhere.</p>
+  <p><a class="btn" href="https://github.com/machinebout/claude-setup-lint/tree/main/vscode" rel="noopener">Get the free extension</a>
+  <a class="btn ghost" href="/claude-code-permissions/">Permissions builder</a></p>
+</section>
+
+<section class="card">
+  <h2>Or have the whole setup done</h2>
+  <p>Send a repository and get a pull request back within 3 days: settings and permission rules for your stack, config fixed, a tested guard hook against dangerous commands, a CLAUDE.md written from your code and a report of every finding. US$49 per repository, full refund if it is late or not as described.</p>
+  <p><a class="btn" href="/claude-code-setup-audit/">See the setup audit</a>
+  <a class="btn ghost" href="/claude-code-hook-not-running/">Hook not running?</a>
+  <a class="btn ghost" href="/claude-md-not-working/">CLAUDE.md ignored?</a></p>
+</section>
+
+<footer>Independent, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. Source: the settings reference at code.claude.com, read on 19 December 2026.</footer>
+</main>
+</body>
+</html>
