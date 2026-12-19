@@ -40,3 +40,4 @@ https://machinebout.github.io/claude-code-prompt-is-too-long/
 https://machinebout.github.io/claude-code-vscode-not-working/
 https://machinebout.github.io/claude-code-slow-high-memory/
 https://machinebout.github.io/claude-code-proxy-ssl-certificate-error/
+https://machinebout.github.io/claude-code-auto-mode-turn-off/

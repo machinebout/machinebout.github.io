@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code runs commands without asking? Turn off auto mode, set the default permission mode, fix claude -p denials</title>
+<meta name="description" content="Why Claude Code edits files and runs commands without asking (auto mode is the built-in default from v2.1.283), how to switch with Shift+Tab, set permissions.defaultMode, disable auto mode for a team, why defaultMode auto in a project file is ignored, and why tool calls are denied in claude -p.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-auto-mode-turn-off/">
+<meta property="og:title" content="Claude Code runs commands without asking? Turn off auto mode">
+<meta property="og:description" content="Shift+Tab, permissions.defaultMode, disableAutoMode, and why claude -p now denies tool calls.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-auto-mode-turn-off/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+pre{overflow-x:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%}
+td,th{border:1px solid rgba(127,127,127,.35);padding:6px 8px;text-align:left;vertical-align:top}
+.tablewrap{overflow-x:auto}
+@media (max-width:600px){p code,li code{word-break:break-all}}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>Claude Code <span>runs things without asking?</span></h1>
+  <p class="lead">Since v2.1.283, a session you start in a terminal or the VS Code extension begins in <b>auto mode</b> when it is available: Claude acts without prompts while a classifier checks each action in the background. Here is how to see which mode you are in, change it for one session or for good, and fix the opposite problem in <code>claude -p</code>. Facts are from the official permission modes page as of December 2026.</p>
+</header>
+
+<main class="guide">
+<section class="card">
+  <h2>The modes</h2>
+  <div class="tablewrap"><table>
+  <tr><th>Mode</th><th>Runs without asking</th><th>Status bar</th></tr>
+  <tr><td><code>default</code> (Manual)</td><td>File reads in your working folders, starting subagents</td><td><code>manual mode on</code></td></tr>
+  <tr><td><code>acceptEdits</code></td><td>Reads, file edits, common file commands (mkdir, touch, mv, cp)</td><td><code>accept edits on</code></td></tr>
+  <tr><td><code>plan</code></td><td>Reads (plus classifier approved commands where auto mode is available)</td><td><code>plan mode on</code></td></tr>
+  <tr><td><code>auto</code></td><td>Everything, with background safety checks</td><td><code>auto mode on</code></td></tr>
+  <tr><td><code>dontAsk</code></td><td>Reads and pre-approved tools; anything that would prompt is denied</td><td><code>don't ask on</code></td></tr>
+  <tr><td><code>bypassPermissions</code></td><td>Everything, with a few exceptions; containers and VMs only</td><td><code>bypass permissions on</code></td></tr>
+  </table></div>
+  <p>Deny rules block in every mode, even <code>bypassPermissions</code>. Explicit <code>ask</code> rules still prompt in every mode.</p>
+</section>
+
+<section class="card faq">
+  <h2>1. Switch right now: Shift+Tab</h2>
+  <p>In the terminal, press <code>Shift+Tab</code>. From auto, the first press goes to Manual (<code>default</code>), then <code>acceptEdits</code>, then <code>plan</code> where available. In VS Code, click the mode indicator at the bottom of the prompt box.</p>
+</section>
+
+<section class="card faq">
+  <h2>2. Start in Manual every time</h2>
+  <p>For one session: <code>claude --permission-mode default</code> (<code>manual</code> works as an alias). For every terminal session on your machine, put this in <code>~/.claude/settings.json</code>:</p>
+<pre>{
+  "permissions": {
+    "defaultMode": "default"
+  }
+}</pre>
+  <p>The next session shows <code>manual mode on</code> in the status bar. If your user settings already set a <code>defaultMode</code> other than auto (and no other file sets one), sessions keep starting in that mode.</p>
+</section>
+
+<section class="card faq">
+  <h2>3. Turn auto mode off for a whole team</h2>
+  <p><code>permissions.defaultMode</code> in managed settings sets the starting mode, but people can still switch to auto. To remove auto mode so nobody can pick it, set <code>permissions.disableAutoMode</code> to <code>"disable"</code>; any settings file with that value makes the built-in start mode Manual.</p>
+</section>
+
+<section class="card faq">
+  <h2>4. "defaultMode": "auto" in the project file does nothing</h2>
+  <p>A value of <code>"auto"</code> or <code>"bypassPermissions"</code> in <code>.claude/settings.json</code> or <code>.claude/settings.local.json</code> does not take effect; with <code>bypassPermissions</code> there and no other <code>defaultMode</code>, the session starts in Manual. Project files can set the other modes for terminal sessions. Sessions the VS Code extension starts do not read project settings for the starting mode at all.</p>
+</section>
+
+<section class="card faq">
+  <h2>5. You asked for auto mode and got Manual</h2>
+  <p>When auto mode is not available, the session starts in Manual: a settings file turned it off, the model does not support it, or Anthropic turned it off temporarily. Before v2.1.283 the built-in default was auto only on some plans and Manual otherwise; before v2.1.228 (v2.1.233 on native Windows) it was always Manual.</p>
+</section>
+
+<section class="card faq">
+  <h2>6. Tool calls are denied in claude -p or the Agent SDK</h2>
+  <p>Since v2.1.302, <code>claude -p</code> and SDK runs with no permission mode set start in Manual, and calls that need approval are <b>denied</b> (nobody is there to answer). Either list what may run:</p>
+<pre>claude -p "run the test suite" --allowedTools "Bash(npm test)" "Read"</pre>
+  <p>or let the classifier review calls: <code>claude -p "Run the test suite and fix any failures" --permission-mode auto</code> (SDK: <code>permissionMode: "auto"</code> / <code>permission_mode="auto"</code>). For locked down CI that should deny anything not listed, use <code>--permission-mode dontAsk</code> with <code>--allowedTools</code>.</p>
+</section>
+
+<section class="card faq">
+  <h2>7. What still asks even in auto or bypass mode</h2>
+  <p>Tools matched by an explicit <code>ask</code> rule, tools that need your input (such as <code>AskUserQuestion</code>), recognized <code>rm</code>/<code>rmdir</code> removals of critical paths (no allow rule or hook <code>"allow"</code> approves those), and a few more. Want a hard stop on dangerous commands no matter the mode? Use deny rules or a <code>PreToolUse</code> hook; see <a href="/claude-code-permission-rule-not-working/">permission rule not working</a> and the free <a href="/claude-code-command-guard-tester/">command guard tester</a>.</p>
+</section>
+
+<section class="card">
+  <h2>Set the rules once, for the whole team</h2>
+  <p>The free <b>Claude Code Setup Lint</b> marks permission rules that never match, misspelled hook events and other mistakes in <code>.claude/settings.json</code> while you type in VS Code, Cursor and VSCodium. It runs locally and sends nothing anywhere.</p>
+  <p><a class="btn" href="https://github.com/machinebout/claude-setup-lint/tree/main/vscode" rel="noopener">Get the free extension</a>
+  <a class="btn ghost" href="/claude-code-permissions/">Permissions builder</a>
+  <a class="btn ghost" href="/claude-code-troubleshooting/">All troubleshooting guides</a></p>
+</section>
+
+<section class="card">
+  <h2>Or have the whole setup done</h2>
+  <p>Send a repository and get a pull request back within 3 days: config fixed, permission rules for your stack, a tested guard hook against dangerous commands, a CLAUDE.md written from your code and a report of every finding. US$49 per repository, full refund if it is late or not as described.</p>
+  <p><a class="btn" href="/claude-code-setup-audit/">See the setup audit</a></p>
+</section>
+
+<footer>Independent, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. Source: the permission modes page at code.claude.com, read on 19 December 2026.</footer>
+</main>
+</body>
+</html>
