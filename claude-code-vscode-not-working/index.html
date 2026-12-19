@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code VS Code extension not working? Process exited with code 1, didn't finish starting, icon missing and more</title>
+<meta name="description" content="Fixes for the Claude Code extension in VS Code: Claude Code process exited with code 1, didn't finish starting in time (Subprocess initialization did not complete within 60000ms), Could not locate the Claude CLI on PATH, icon not visible, blank chat panel, sign in loops, session still open somewhere else.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-vscode-not-working/">
+<meta property="og:title" content="Claude Code in VS Code not working? 10 fixes">
+<meta property="og:description" content="Process exited with code 1, didn't finish starting, CLI not on PATH, icon missing, blank panel, sign in loops.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-vscode-not-working/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+pre{overflow-x:auto;white-space:pre-wrap}
+@media (max-width:600px){p code,li code{word-break:break-all}}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>Claude Code in VS Code <span>not working?</span></h1>
+  <p class="lead">First, two steps that fix a lot: update the extension in the Extensions view, then run <b>Developer: Reload Window</b> from the Command Palette (Ctrl+Shift+P, or Cmd+Shift+P on a Mac). Still broken? Find your message below. Facts are from the official VS Code troubleshooting page and error reference as of December 2026.</p>
+</header>
+
+<main class="guide">
+<section class="card faq">
+  <h2>1. Error: Claude Code process exited with code 1</h2>
+  <p>The exit code says nothing about the cause; the real error is in the process output. Click <b>Show logs</b> under the error (called <b>View output logs</b> before extension v2.1.334), or run <code>claude</code> in a terminal in the same project, where the failure usually repeats with its real message. <code>claude doctor</code> checks the install and configuration. On Windows, an exit with code <code>4294967295</code> right after a turn is closed quietly since v2.1.273; your next message resumes the conversation.</p>
+</section>
+
+<section class="card faq">
+  <h2>2. Claude Code didn't finish starting in time</h2>
+  <p>In the logs: <code>Subprocess initialization did not complete within 60000ms</code>. The process did not report ready in time. Slow plugins, MCP servers, hooks, disks or network can each cause it.</p>
+  <ul>
+    <li>Send a message to try again (or pick the sign-in method again if it happened while signing in).</li>
+    <li><b>Show logs</b>, or <b>Claude Code: Show Logs</b>, shows how far it got.</li>
+    <li>If it says SessionStart or Setup hooks had not finished: make the slow hook faster, lower a non-async hook's <code>timeout</code>, or remove it. See <a href="/claude-code-hook-not-running/">hook guide</a>.</li>
+    <li>MCP servers that start slowly: see <a href="/claude-code-mcp-server-not-connecting/">MCP server not connecting</a>.</li>
+    <li>The old wording <code>... within 60000ms &mdash; check authentication and network connectivity</code> means an extension before v2.1.304, which counted all hook time: update.</li>
+  </ul>
+</section>
+
+<section class="card faq">
+  <h2>3. Could not locate the Claude CLI on PATH (Windows)</h2>
+  <p>Shown when you open Claude Code in the integrated terminal with PowerShell and the installed <code>claude</code> is not on PATH. In a new PowerShell window <b>outside</b> VS Code run <code>where.exe claude</code>. No path: add the install folder to PATH (see <a href="/claude-code-windows-not-working/#path">Windows guide</a>). A path: it probably comes from your PowerShell profile, which the extension does not run; set PATH as a user or system environment variable instead. Then restart VS Code, which reads PATH only at startup.</p>
+</section>
+
+<section class="card faq">
+  <h2>4. The Claude icon is not visible</h2>
+  <ul>
+    <li>Open a file: the editor icon shows while a file is open.</li>
+    <li>Restricted Mode: the extension does not work in an untrusted folder. Run <b>Workspaces: Manage Workspace Trust</b>.</li>
+    <li>VS Code must be 1.94.0 or later (Help, About).</li>
+    <li>Turn off other AI extensions for a moment to rule out a conflict.</li>
+  </ul>
+</section>
+
+<section class="card faq">
+  <h2>5. The extension will not install, or is not listed</h2>
+  <p>Allow the browser to open the editor when an install link asks, or search "Claude Code" in the Extensions view (Ctrl+Shift+X). Not listed in your editor? Download the <code>.vsix</code> for your platform from Open VSX and run <b>Extensions: Install from VSIX</b>.</p>
+</section>
+
+<section class="card faq">
+  <h2>6. The chat panel is blank, or Claude Code couldn't load</h2>
+  <p>Update to extension v2.1.309 or later and reload the window. Then follow the steps in the notice. Still blank: <b>Claude Code: Show Logs</b>, remove anything private and report it on the public issue tracker.</p>
+</section>
+
+<section class="card faq">
+  <h2>7. It keeps asking you to sign in</h2>
+  <ul>
+    <li><code>Not logged in &middot; Please run /login</code>: sign in on the screen that opens; if none opens, reload the window.</li>
+    <li>You use <code>ANTHROPIC_API_KEY</code> from your shell: VS Code gets that variable only when it is started from that shell. Install the standalone CLI, run <code>claude</code> in that shell and approve the key, then quit VS Code and start it from that shell with <code>code .</code>.</li>
+    <li>More sign-in errors (403, expired logins): see <a href="/claude-code-login-not-working/">login guide</a>.</li>
+  </ul>
+</section>
+
+<section class="card faq">
+  <h2>8. This session is still open somewhere else</h2>
+  <p>Another Claude Code process has the conversation open, and using it in two places can mix up its messages. Exit <code>claude</code> in the other terminal or close it in the other window before clicking <b>Open here anyway</b>. Nothing else open? Wait about 10 minutes for a process from before the extension restarted to end.</p>
+</section>
+
+<section class="card faq">
+  <h2>9. Claude does not see your terminal commands or tabs</h2>
+  <p>It reads commands through VS Code shell integration, which is not available in Command Prompt or in Windows PowerShell under its default execution policy: add output with <code>@terminal</code> instead. It also needs the Attach Open File setting on, and is not available on Amazon Bedrock, in sessions that skip feature flags, or with <code>claudeProcessWrapper</code> set.</p>
+</section>
+
+<section class="card faq">
+  <h2>10. Claude does not respond, or a conversation freezes</h2>
+  <p>No answer at all: install the standalone CLI and run <code>claude</code> in a terminal to see the detailed error. Freezes or <code>Something went wrong</code> while loading: reload the window; since v2.1.301 a new chat opens after two failed loads. <code>was not reopened</code>: the conversation is unchanged, click <b>Open it anyway</b>. <code>Settings file is not valid JSON</code>: fix the broken settings file (see <a href="/claude-code-settings-not-applied/">settings guide</a>).</p>
+</section>
+
+<section class="card">
+  <h2>Catch config mistakes before they break the extension</h2>
+  <p>The free <b>Claude Code Setup Lint</b> extension marks mistakes in <code>.mcp.json</code>, <code>.claude/settings.json</code> (including broken JSON and misspelled hook events), subagents and skills while you type, with one click fixes for the common ones. Works in VS Code, Cursor and VSCodium, runs locally and sends nothing anywhere.</p>
+  <p><a class="btn" href="https://github.com/machinebout/claude-setup-lint/tree/main/vscode" rel="noopener">Get the free extension</a>
+  <a class="btn ghost" href="/claude-code-troubleshooting/">All troubleshooting guides</a></p>
+</section>
+
+<section class="card">
+  <h2>Or have the whole setup done</h2>
+  <p>Send a repository and get a pull request back within 3 days: config fixed, permission rules for your stack, a tested guard hook against dangerous commands, a CLAUDE.md written from your code and a report of every finding. US$49 per repository, full refund if it is late or not as described.</p>
+  <p><a class="btn" href="/claude-code-setup-audit/">See the setup audit</a></p>
+</section>
+
+<footer>Independent, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. Sources: the VS Code troubleshooting page and error reference at code.claude.com, read on 19 December 2026.</footer>
+</main>
+</body>
+</html>
