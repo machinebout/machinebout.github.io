@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLAUDE.md @import not working? 7 reasons an imported file is not loaded</title>
+<meta name="description" content="Why an @path import in CLAUDE.md or AGENTS.md does not load: relative paths start from the file's folder, backslashes on Windows, spaces, quotes, backticks and code blocks, more than four hops, and the external import approval you may have declined.">
+<link rel="canonical" href="https://machinebout.github.io/claude-md-import-not-working/">
+<meta property="og:title" content="CLAUDE.md @import not working? 7 reasons">
+<meta property="og:description" content="Relative paths, backslashes, spaces, quotes, backticks, four hops, and the external import approval.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-md-import-not-working/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+pre{overflow-x:auto;white-space:pre-wrap}
+@media (max-width:600px){p code,li code,td code{overflow-wrap:anywhere}}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>CLAUDE.md <span>@import not working?</span></h1>
+  <p class="lead">A <code>CLAUDE.md</code> (or <code>CLAUDE.local.md</code>, or <code>AGENTS.md</code>) can pull other files into Claude's context with <code>@path/to/file</code>. If an imported file never seems to reach Claude, these are the documented reasons, from the official memory page as of December 2026.</p>
+</header>
+<!--topcta2-->
+<p class="topcta" style="box-sizing:border-box;width:calc(100% - 40px);max-width:900px;margin:0 auto 18px;padding:10px 14px;border:1px solid rgba(127,127,127,.35);border-radius:10px">Short on time? Send us the repository and get the whole Claude Code setup fixed in a pull request within 3 days: US$49, full refund if late. <a href="/claude-code-setup-audit/">See the setup audit</a>.</p>
+
+<main class="guide">
+<section class="card faq">
+  <h2>1. The relative path starts from the wrong folder</h2>
+  <p>Relative paths resolve from the file that contains the import, <b>not</b> from the working directory. An import in <code>.claude/CLAUDE.md</code> written as <code>@docs/api.md</code> looks for <code>.claude/docs/api.md</code>. Write the path from the importing file's own folder, for example <code>@../docs/api.md</code>.</p>
+</section>
+
+<section class="card faq">
+  <h2>2. Backslashes on Windows</h2>
+  <p>Write import paths with forward slashes, as in <code>@C:/Users/me/docs/api-conventions.md</code>. If you separate folders with backslashes, the file is not loaded.</p>
+</section>
+
+<section class="card faq">
+  <h2>3. A space in the path</h2>
+  <p>The path ends at the first space, even when the import is on a line of its own. Put a backslash before each space:</p>
+<pre>- API conventions @Design\ Docs/api-conventions.md</pre>
+</section>
+
+<section class="card faq">
+  <h2>4. The path is in quotes</h2>
+  <p>A path wrapped in quotes is not imported at all, with or without the backslashes. Remove the quotes.</p>
+</section>
+
+<section class="card faq">
+  <h2>5. It sits in backticks or a code block</h2>
+  <p>Import parsing skips Markdown code spans and fenced code blocks. <code>`@README.md`</code> in backticks stays literal text; <code>@README.md</code> outside backticks imports the file. That is also the way to mention a path <i>without</i> importing it.</p>
+</section>
+
+<section class="card faq">
+  <h2>6. The chain is longer than four hops</h2>
+  <p>Imported files can import other files, up to a maximum depth of four hops. A file five imports deep is not reached: import it from a file higher up.</p>
+</section>
+
+<section class="card faq">
+  <h2>7. You declined the external import dialog</h2>
+  <p>An import in a project memory file is <b>external</b> when its path resolves outside your working directory, for example <code>@~/.claude/my-project-instructions.md</code>. The first time you start an interactive terminal session in such a project, Claude Code lists the files and asks for approval. If you decline, those imports stay disabled and the dialog does not appear again. For an <code>AGENTS.md</code> read through the Project instructions setting, an external import loads only if you already approved external imports for the project, with no prompt.</p>
+  <p>Your own user files such as <code>~/.claude/CLAUDE.md</code> load their imports without the dialog (except in Cowork sessions on the desktop).</p>
+</section>
+
+<section class="card faq">
+  <h2>Check what loaded</h2>
+  <p>Run <code>/context all</code> in a new session and look at the list under <b>Memory files</b>. While you are there: the docs advise keeping each <code>CLAUDE.md</code> under 200 lines, because longer files use more context and are followed less reliably. Move parts that matter only for some files into <code>.claude/rules/</code>. More causes of ignored instructions: <a href="/claude-md-not-working/">CLAUDE.md not working</a>.</p>
+</section>
+
+<section class="card">
+  <h2>Catch broken imports while you type</h2>
+  <p>The free <b>Claude Code Setup Lint</b> extension (0.9.0) underlines imports in <code>CLAUDE.md</code>, <code>CLAUDE.local.md</code> and <code>AGENTS.md</code> that point to a missing file, use backslashes or sit in quotes, and notes a CLAUDE.md over 200 lines. It also checks <code>.mcp.json</code>, settings, hooks, subagents and skills. It runs locally and sends nothing anywhere.</p>
+  <p><a class="btn" href="https://github.com/machinebout/claude-setup-lint/tree/main/vscode" rel="noopener">Get the free extension</a>
+  <a class="btn ghost" href="/claude-code-troubleshooting/">All troubleshooting guides</a></p>
+</section>
+
+<section class="card">
+  <h2>Or have the whole setup done</h2>
+  <p>Send a repository and get a pull request back within 3 days: config fixed, permission rules for your stack, a tested guard hook against dangerous commands, a CLAUDE.md written from your code and a report of every finding. US$49 per repository, full refund if it is late or not as described.</p>
+  <p><a class="btn" href="/claude-code-setup-audit/">See the setup audit</a></p>
+</section>
+
+<footer>Independent, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. Source: the memory page at code.claude.com, read on 19 December 2026.</footer>
+</main>
+</body>
+</html>
