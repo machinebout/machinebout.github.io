@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code API Error 529 Overloaded, 500, 429, Request timed out: what each means and what to do</title>
+<meta name="description" content="Claude Code API errors explained: Repeated 529 Overloaded errors, 500 Internal server error, Request rejected (429), Server is temporarily limiting requests, session limit, Request timed out, No response from API, Unable to connect to API, and the retry settings.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-api-error-529-overloaded/">
+<meta property="og:title" content="Claude Code API Error 529, 500, 429 or timed out? What to do">
+<meta property="og:description" content="Which errors are yours to fix and which are not, the commands that keep you working, and the retry environment variables.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-api-error-529-overloaded/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+pre{overflow-x:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%}
+td,th{border:1px solid rgba(127,127,127,.35);padding:6px 8px;text-align:left;vertical-align:top}
+.tablewrap{overflow-x:auto}
+@media (max-width:600px){p code,li code{word-break:break-all}}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>Claude Code <span>API Error 529, 500, 429?</span></h1>
+  <p class="lead">By the time Claude Code shows one of these, it has already retried: transient failures are retried up to 10 times with exponential backoff. So the question is whether the problem is on your side. Facts are from the official error reference as of December 2026.</p>
+</header>
+
+<main class="guide">
+<section class="card">
+  <h2>Yours to fix, or not?</h2>
+  <div class="tablewrap"><table>
+  <tr><th>Message starts with</th><th>Whose problem</th><th>Fastest way to keep working</th></tr>
+  <tr><td><a href="#e529">API Error: Repeated 529 Overloaded errors</a></td><td>Not yours: the API is at capacity for everyone</td><td><code>/model</code> to another model</td></tr>
+  <tr><td><a href="#e500">API Error: 500 Internal server error</a></td><td>Not yours</td><td>Wait a minute, type <code>try again</code></td></tr>
+  <tr><td><a href="#throttle">Server is temporarily limiting requests</a></td><td>Not yours, and not your usage limit</td><td>Wait briefly</td></tr>
+  <tr><td><a href="#e429">API Error: Request rejected (429)</a></td><td>Often yours: provider, key tier or gateway</td><td><code>/status</code>, check the credential</td></tr>
+  <tr><td><a href="#limit">You've hit your session limit</a></td><td>Your plan's allowance</td><td>Wait for the reset, or <code>/model</code> for a per family limit</td></tr>
+  <tr><td><a href="#timeout">Request timed out</a> / <a href="#noresp">No response from API</a></td><td>Usually network or proxy</td><td>Retry, then the timeout variables</td></tr>
+  <tr><td><a href="#connect">Unable to connect to API</a></td><td>Yours: network, VPN, proxy or a leftover setting</td><td><code>curl -I https://api.anthropic.com</code></td></tr>
+  </table></div>
+</section>
+
+<section class="card faq" id="e529">
+  <h2>API Error: Repeated 529 Overloaded errors</h2>
+  <p>The API is temporarily at capacity across all users. A 529 is not your usage limit and does not count against your quota.</p>
+  <ul>
+    <li>Run <code>/model</code> and switch models: capacity is tracked per model. Claude Code may suggest it itself, for example <code>Opus is experiencing high load, please use /model to switch to Sonnet</code>.</li>
+    <li>Check status.claude.com (or the provider status page the message names) and try again in a few minutes.</li>
+    <li>Unattended runs such as CI: <code>CLAUDE_CODE_RETRY_WATCHDOG=1</code> keeps retrying 429 and 529 capacity errors past the normal retry count; <code>CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS</code> caps that wait (v2.1.295+).</li>
+    <li>To spread retries over a longer window: <code>CLAUDE_CODE_OVERLOADED_RETRY_BASE_DELAY_MS</code> (default 500, up to 32000) and <code>CLAUDE_CODE_OVERLOADED_RETRY_MAX_DELAY_MS</code> (default 32000, up to 300000; above 64000 needs v2.1.323+). Neither applies with the watchdog on or in fast mode.</li>
+  </ul>
+</section>
+
+<section class="card faq" id="e500">
+  <h2>API Error: 500 Internal server error (and other 5xx)</h2>
+  <p>A 5xx from the API itself is an unexpected failure inside the API, not caused by your prompt, settings or account. Check the status page, wait a minute and send again; your message is still in the conversation, so <code>try again</code> is enough. A message like <code>API Error: 502 Bad Gateway</code> with a page title comes from a proxy, load balancer or gateway in between. If <code>ANTHROPIC_BASE_URL</code> points at a gateway and <b>every</b> request fails, check that the gateway accepts tool search fields (<code>defer_loading</code>, <code>tool_reference</code> and the beta header that enables them). Persisting with no incident posted: <code>/feedback</code>.</p>
+</section>
+
+<section class="card faq" id="throttle">
+  <h2>API Error: Server is temporarily limiting requests (not your usage limit)</h2>
+  <p>A short throttle unrelated to your plan quota. Since v2.1.199 it is retried automatically before you see it, whichever way you sign in. Wait briefly and try again; check the status page if it continues.</p>
+</section>
+
+<section class="card faq" id="e429">
+  <h2>API Error: Request rejected (429)</h2>
+  <p>Your API provider, gateway or proxy is limiting requests.</p>
+  <ul>
+    <li>Run <code>/status</code> and confirm the active credential. A stray <code>ANTHROPIC_API_KEY</code> in your environment can route requests through a low tier key instead of your subscription.</li>
+    <li>Check your provider console for the active limits; request a higher tier if needed.</li>
+    <li>Reduce concurrency: fewer parallel subagents, or a smaller model for high volume scripted runs.</li>
+  </ul>
+</section>
+
+<section class="card faq" id="limit">
+  <h2>You've hit your session limit / weekly limit / Opus limit</h2>
+  <p>Requests are blocked until the reset time in the message. The session and weekly limits are shared across all models, so switching models does not help there. The Opus and Sonnet limits apply only to that model family, so <code>/model</code> to a model outside it keeps you working (with no prompt cache hits on the first request). <code>/usage</code> shows your limits and reset times. In an interactive session on a claude.ai subscription, Claude Code can wait and continue the task shortly after the reset (v2.1.234+).</p>
+</section>
+
+<section class="card faq" id="timeout">
+  <h2>Request timed out</h2>
+  <p>The default request timeout is 10 minutes (<code>API_TIMEOUT_MS</code>, 600000). Retry first. If the message goes on to name an environment variable, do what it says; <code>No data arrived</code> means the body idle timeout ended the request. With a slow network or proxy on a version before v2.1.328, raise <code>API_TIMEOUT_MS</code>. If you set <code>API_TIMEOUT_MS</code> to <code>0</code> and every request now fails, check <code>claude --version</code>: before v2.1.305, update or set a positive value.</p>
+</section>
+
+<section class="card faq" id="noresp">
+  <h2>API Error: No response from API (waited ...)</h2>
+  <p>The API sent no response headers before the first byte deadline, on the first try and on the retry. Send again. If a proxy or gateway on your network holds responses until they complete, raise <code>API_TIMEOUT_MS</code> so the retry waits longer (on Amazon Bedrock raise <code>CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS</code> too). If the first attempt keeps timing out and the retry then works, raise <code>CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS</code>.</p>
+</section>
+
+<section class="card faq" id="connect">
+  <h2>Unable to connect to API (ECONNREFUSED, ENOTFOUND, ECONNRESET ...)</h2>
+  <p>The connection never completed: no internet, a VPN blocking <code>api.anthropic.com</code>, or a corporate proxy that is not configured.</p>
+  <ul>
+    <li>From the same shell: <code>curl -I https://api.anthropic.com</code> (in Windows PowerShell type <code>curl.exe</code>, not <code>curl</code>).</li>
+    <li>Behind a corporate proxy: set <code>HTTPS_PROXY</code> before starting Claude Code.</li>
+    <li><b>curl works but Claude Code does not?</b> Look for a leftover <code>ANTHROPIC_BASE_URL</code> (<code>echo $ANTHROPIC_BASE_URL</code>, or <code>echo $env:ANTHROPIC_BASE_URL</code> in PowerShell, and the <code>env</code> block of your settings files). It sends every request to that address instead, so an old local proxy that no longer runs gives <code>Connection refused</code>. Remove it and open a new terminal.</li>
+    <li>Linux and WSL: an unreachable nameserver in <code>/etc/resolv.conf</code>. macOS: stale <code>utun</code> interfaces from a removed VPN. Docker Desktop can intercept traffic: quit it and retry.</li>
+  </ul>
+</section>
+
+<section class="card faq">
+  <h2>Retry settings in one place</h2>
+  <ul>
+    <li><code>CLAUDE_CODE_MAX_RETRIES</code>: default 10, capped at 15. Lower it so scripts fail faster.</li>
+    <li><code>CLAUDE_CODE_RETRY_WATCHDOG=1</code>: keep retrying 429 and 529 in unattended sessions. It still stops on a spend limit, exhausted usage credits, or a response marked <code>x-should-retry: false</code>.</li>
+    <li><code>API_TIMEOUT_MS</code>: time each attempt has to receive response headers (default 600000). It does not limit how long a streaming answer runs after that.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>More Claude Code fixes</h2>
+  <p>Problems with your own setup rather than the API: <a href="/claude-code-mcp-server-not-connecting/">MCP server not connecting</a>, <a href="/claude-code-settings-not-applied/">settings not applied</a>, <a href="/claude-code-windows-not-working/">install errors on Windows</a>. The free <b>Claude Code Setup Lint</b> marks config mistakes while you type in VS Code, Cursor and VSCodium; it runs locally and sends nothing anywhere.</p>
+  <p><a class="btn" href="https://github.com/machinebout/claude-setup-lint/tree/main/vscode" rel="noopener">Get the free extension</a>
+  <a class="btn ghost" href="/claude-code-troubleshooting/">All troubleshooting guides</a></p>
+</section>
+
+<section class="card">
+  <h2>Or have the whole setup done</h2>
+  <p>Send a repository and get a pull request back within 3 days: config fixed, permission rules for your stack, a tested guard hook against dangerous commands, a CLAUDE.md written from your code and a report of every finding. US$49 per repository, full refund if it is late or not as described.</p>
+  <p><a class="btn" href="/claude-code-setup-audit/">See the setup audit</a></p>
+</section>
+
+<footer>Independent, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. Source: the error reference at code.claude.com, read on 19 December 2026.</footer>
+</main>
+</body>
+</html>
