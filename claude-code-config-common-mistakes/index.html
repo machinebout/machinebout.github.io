@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code config not taking effect? 16 common mistakes and how to debug them</title>
+<meta name="description" content="Why a Claude Code hook, MCP server, skill, setting or CLAUDE.md does not take effect: matcher as an array or lower case, hooks in a separate file, ~/.claude.json vs ~/.claude/settings.json, mcpServers in settings.json, .mcp.json under .claude/, plus /context, /doctor, --safe-mode and a clean config test.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-config-common-mistakes/">
+<meta property="og:title" content="Claude Code config not taking effect? 16 common mistakes">
+<meta property="og:description" content="Matcher mistakes, the wrong file, mcpServers in settings.json, and how to test with --safe-mode and a clean config.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-config-common-mistakes/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+pre{overflow-x:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%}
+td,th{border:1px solid rgba(127,127,127,.35);padding:6px 8px;text-align:left;vertical-align:top}
+.tablewrap{overflow-x:auto}
+@media (max-width:600px){p code,li code,td code{overflow-wrap:anywhere}}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>Claude Code config <span>not taking effect?</span></h1>
+  <p class="lead">When a hook, MCP server, skill, setting or CLAUDE.md instruction does nothing, the file usually did not load, loaded from somewhere else, or was overridden. Here are the common mistakes and the checks, from the official "Debug your configuration" page as of December 2026.</p>
+</header>
+<!--topcta2-->
+<p class="topcta" style="box-sizing:border-box;width:calc(100% - 40px);max-width:900px;margin:0 auto 18px;padding:10px 14px;border:1px solid rgba(127,127,127,.35);border-radius:10px">Short on time? Send us the repository and get the whole Claude Code setup fixed in a pull request within 3 days: US$49, full refund if late. <a href="/claude-code-setup-audit/">See the setup audit</a>.</p>
+
+<main class="guide">
+<section class="card faq">
+  <h2>The common mistakes</h2>
+  <div class="tablewrap"><table>
+  <tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr>
+  <tr><td>Hook never fires</td><td><code>matcher</code> is a JSON array</td><td>One string: <code>"Edit|Write"</code>. Claude Code lists the entry as an invalid setting; under <code>PreToolUse</code>, <code>PermissionRequest</code> or <code>PreSkillShellCommand</code> none of that file's other hooks load either</td></tr>
+  <tr><td>Hook never fires</td><td><code>matcher</code> in lower case, like <code>"bash"</code></td><td>Matching is case sensitive: <code>Bash</code>, <code>Edit</code>, <code>Write</code>, <code>Read</code></td></tr>
+  <tr><td>Hook never fires</td><td><code>"Edit,Write"</code> before v2.1.191</td><td>Use <code>|</code> or upgrade (from v2.1.191 a comma works like <code>|</code>)</td></tr>
+  <tr><td>Hook never fires</td><td>Misspelled tool name</td><td>The matcher matches nothing and fails silently: check the spelling</td></tr>
+  <tr><td>Hook never fires</td><td>Hooks in a standalone file</td><td>Put them under <code>"hooks"</code> in settings.json. Only plugins load a separate <code>hooks/hooks.json</code></td></tr>
+  <tr><td>Global permissions or hooks ignored</td><td>Added to <code>~/.claude.json</code></td><td>That file holds app state. <code>permissions</code>, <code>hooks</code> and <code>env</code> go in <code>~/.claude/settings.json</code></td></tr>
+  <tr><td>A settings.json value seems ignored</td><td>Same key in <code>settings.local.json</code></td><td><code>settings.local.json</code> overrides <code>settings.json</code>; both override <code>~/.claude/settings.json</code></td></tr>
+  <tr><td>Skill missing from <code>/skills</code></td><td>File at <code>.claude/skills/name.md</code></td><td>Use a folder: <code>.claude/skills/name/SKILL.md</code></td></tr>
+  <tr><td>Skill listed but never used by Claude</td><td><code>disable-model-invocation: true</code>, or the description does not match your request</td><td>A "user-only" badge in <code>/skills</code> means Claude will not trigger it itself</td></tr>
+  <tr><td>Subfolder CLAUDE.md ignored</td><td>Subfolder files load on demand</td><td>Ask Claude to read another file in that folder</td></tr>
+  <tr><td>Subagent ignores CLAUDE.md</td><td>Built-in Explore and Plan skip it; a custom agent with <code>omitClaudeMd</code> too</td><td>Restate it in your prompt, remove the field, or put key rules in the agent file body</td></tr>
+  <tr><td>MCP servers in .mcp.json never load</td><td>File under <code>.claude/</code>, or servers under <code>servers</code> (VS Code's format)</td><td><code>.mcp.json</code> at the repository root, servers under <code>mcpServers</code></td></tr>
+  <tr><td>MCP servers in settings.json never appear</td><td>settings.json does not read <code>mcpServers</code></td><td>Use <code>.mcp.json</code>, or <code>claude mcp add --scope user</code></td></tr>
+  <tr><td>Project MCP server does not appear</td><td>You dismissed the one-time approval</td><td><code>claude mcp reset-project-choices</code>, restart, approve</td></tr>
+  <tr><td>MCP server fails from some folders</td><td>Relative path in <code>command</code> or <code>args</code></td><td>Absolute paths for local scripts (<code>npx</code>, <code>uvx</code> on PATH are fine)</td></tr>
+  <tr><td><code>Bash(rm *)</code> deny does not stop <code>/bin/rm</code></td><td>Bash rules match the literal command text</td><td>Use a PreToolUse hook</td></tr>
+  </table></div>
+</section>
+
+<section class="card faq">
+  <h2>See what actually loaded</h2>
+  <ul>
+    <li><code>/context</code> (or <code>/context all</code> in fullscreen): memory files, skills, subagents and MCP tools in this session.</li>
+    <li><code>/hooks</code>, <code>/mcp</code>, <code>/skills</code>, <code>/permissions</code>, <code>/memory</code>: each category in detail.</li>
+    <li><code>/status</code>: active settings sources, including managed settings.</li>
+    <li><code>claude doctor</code> in the terminal: read-only installation and settings diagnostics, without a session. <code>/doctor</code> inside a session also proposes fixes and asks before applying them.</li>
+    <li>MCP server connected with zero tools: Reconnect in <code>/mcp</code>, then <code>claude --debug=mcp</code> and read the log at <code>~/.claude/debug/&lt;session-id&gt;.txt</code>.</li>
+  </ul>
+  <p>Edits to settings.json apply in the running session after a short delay; no restart needed (before v2.1.257 a <code>.claude/</code> folder created after the session started was not noticed).</p>
+</section>
+
+<section class="card faq">
+  <h2>Test with your customizations off</h2>
+  <p><code>claude --safe-mode</code> starts a session with CLAUDE.md, skills, plugins, hooks, MCP servers, custom commands and agents, output styles, keybindings, auto memory, the status line and more turned off; sign-in, models, built-in tools and permissions work normally. If the problem disappears, the cause is one of those. Some managed configuration stays on.</p>
+  <p>Still there? Start from an empty folder with a fresh config directory and no project settings:</p>
+<pre>mkdir -p ~/claude-clean/empty &amp;&amp; cd ~/claude-clean/empty
+CLAUDE_CONFIG_DIR=~/claude-clean/config claude --setting-sources user</pre>
+  <p>Problem gone: copy <code>~/.claude.json</code> and the files in <code>~/.claude</code> into the clean folder one at a time. Problem still there: check <code>/status</code> for managed settings and your shell's environment variables.</p>
+</section>
+
+<section class="card">
+  <h2>Catch most of these while you type</h2>
+  <p>The free <b>Claude Code Setup Lint</b> extension (0.11.0) flags a <code>matcher</code> written as an array or in lower case, <code>mcpServers</code> in settings.json, <code>servers</code> instead of <code>mcpServers</code> in .mcp.json, misspelled hook events, permission rules that never match, broken CLAUDE.md imports, and subagent and skill file mistakes. It runs locally and sends nothing anywhere.</p>
+  <p><a class="btn" href="https://github.com/machinebout/claude-setup-lint/tree/main/vscode" rel="noopener">Get the free extension</a>
+  <a class="btn ghost" href="/claude-code-troubleshooting/">All troubleshooting guides</a></p>
+</section>
+
+<section class="card">
+  <h2>Or have the whole setup done</h2>
+  <p>Send a repository and get a pull request back within 3 days: config fixed, permission rules for your stack, a tested guard hook against dangerous commands, a CLAUDE.md written from your code and a report of every finding. US$49 per repository, full refund if it is late or not as described.</p>
+  <p><a class="btn" href="/claude-code-setup-audit/">See the setup audit</a></p>
+</section>
+
+<footer>Independent, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. Source: the Debug your configuration page at code.claude.com, read on 19 December 2026.</footer>
+</main>
+</body>
+</html>

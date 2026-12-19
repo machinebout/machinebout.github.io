@@ -50,3 +50,4 @@ https://machinebout.github.io/claude-md-import-not-working/
 https://machinebout.github.io/claude-code-agents-md-not-read/
 https://machinebout.github.io/claude-md-best-practices/
 https://machinebout.github.io/claude-code-statusline-not-working/
+https://machinebout.github.io/claude-code-config-common-mistakes/
