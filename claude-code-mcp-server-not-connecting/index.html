@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code MCP server not showing up or failed to connect: 10 causes and fixes</title>
+<meta name="description" content="Your MCP server is missing from /mcp, stuck at Pending approval, or shows Failed to connect? The ten common causes in Claude Code, from the servers key and a url without type to scopes, missing variables and timeouts, with the exact fix for each.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-mcp-server-not-connecting/">
+<meta property="og:title" content="Claude Code MCP server not connecting? 10 causes and fixes">
+<meta property="og:description" content="The servers key, a url without type, pending approval, a same named server in another scope, missing variables, timeouts and more.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-mcp-server-not-connecting/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+pre{overflow-x:auto}
+img.shot{max-width:100%;height:auto;border:1px solid #333;border-radius:6px}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>Claude Code MCP server <span>not connecting?</span></h1>
+  <p class="lead">An MCP server that never appears, waits for approval forever, or says it failed to connect is almost always one of these ten causes. Check them in this order. Facts are from the official MCP reference for Claude Code as of December 2026.</p>
+</header>
+
+<main class="guide">
+<section class="card faq">
+  <h2>First: what does Claude Code say about it?</h2>
+  <ul>
+    <li><code>claude mcp list</code> shows every server with a status such as Connected, Needs authentication or Failed to connect, plus configuration warnings.</li>
+    <li><code>claude mcp get &lt;name&gt;</code> shows the details; for a failure it adds an <code>Issue:</code> line.</li>
+    <li>Inside a session, <code>/mcp</code> shows the same and lets you reconnect, sign in or disable a server. <code>/mcp reconnect all</code> retries every failed server.</li>
+  </ul>
+  <p>If the server is not in the list at all, start with causes 1 to 4. If it is listed with a status, the status points to the cause.</p>
+</section>
+
+<section class="card faq">
+  <h2>1. The file says <code>servers</code>, not <code>mcpServers</code></h2>
+  <p>A project's <code>.mcp.json</code> lists its servers under <code>"mcpServers"</code>. Files copied from other editors often use <code>"servers"</code> (the key of VS Code's own <code>mcp.json</code>), and then Claude Code finds no servers in the file.</p>
+<pre><code>{
+  "mcpServers": {
+    "db": { "command": "node", "args": ["db-server.js"] }
+  }
+}</code></pre>
+  <p><img class="shot" src="mcp-error.png" width="1280" height="641" alt="VS Code marks the servers key in .mcp.json as an error, with the hover text and a Quick Fix link" loading="lazy"></p>
+  <p>Screenshot: the free editor extension below marks this while you type and renames the key in one click.</p>
+</section>
+
+<section class="card faq">
+  <h2>2. The file is not where Claude Code looks</h2>
+  <p>Project servers live in <code>.mcp.json</code> in the project root and are shared through the repository. Servers you add with <code>claude mcp add</code> go to <code>~/.claude.json</code> by default (local scope: this project, only you), or with <code>--scope user</code> for all your projects. <code>--scope project</code> writes <code>.mcp.json</code>.</p>
+</section>
+
+<section class="card faq">
+  <h2>3. It is waiting for your approval, or you rejected it once</h2>
+  <p>Before it uses servers from a project's <code>.mcp.json</code>, an interactive Claude Code session asks for approval. Until then the status is <b>Pending approval</b>: run <code>claude</code> in the project and approve. In a folder you have not trusted, approvals written into the repository's <code>.claude/settings.json</code> are ignored, so accept the workspace trust dialog first.</p>
+  <p>Said no earlier? <code>claude mcp reset-project-choices</code> resets those choices. A <code>disabledMcpjsonServers</code> entry in any settings file rejects the server, and a server switched off in <code>/mcp</code> shows "Disabled for this project" until you switch it on there.</p>
+</section>
+
+<section class="card faq">
+  <h2>4. A remote server has a <code>url</code> but no <code>type</code></h2>
+  <p>Without <code>"type"</code>, an entry is read as a local (stdio) server, and Claude Code skips it with a message that it has a url but no type. Add <code>"type": "http"</code> (or <code>"sse"</code>, which is deprecated, or <code>"ws"</code>):</p>
+<pre><code>"docs": { "type": "http", "url": "https://example.com/mcp" }</code></pre>
+</section>
+
+<section class="card faq">
+  <h2>5. A server with the same name in another scope wins</h2>
+  <p>When one name is defined in several places, Claude Code takes the whole entry from the first of: local scope, project scope, user scope, plugin servers, claude.ai connectors. Fields are not merged, so an old local entry silently replaces your new <code>.mcp.json</code> entry. <code>claude mcp list</code> warns about such conflicts; remove the extra one with <code>claude mcp remove &lt;name&gt; --scope &lt;scope&gt;</code>.</p>
+</section>
+
+<section class="card faq">
+  <h2>6. An environment variable is missing or empty</h2>
+  <p><code>${VAR}</code> and <code>${VAR:-default}</code> work in <code>command</code>, <code>args</code>, <code>env</code>, <code>url</code> and <code>headers</code>. If a variable is not set and has no default, the config still loads, but the text <code>${VAR}</code> is used as it is (and <code>claude mcp list</code> shows a warning). A variable set to an empty string counts as set, so its default is not used: unset it instead.</p>
+  <p>For the project folder in <code>command</code> or <code>args</code>, give a default: <code>${CLAUDE_PROJECT_DIR:-.}</code>.</p>
+</section>
+
+<section class="card faq">
+  <h2>7. The token reaches the server empty (401)</h2>
+  <p>Some names are never sent to a remote server's <code>url</code> or <code>headers</code>, among them <code>ANTHROPIC_API_KEY</code>, <code>ANTHROPIC_AUTH_TOKEN</code> and <code>NPM_TOKEN</code>: <code>Bearer ${ANTHROPIC_AUTH_TOKEN}</code> arrives as <code>Bearer </code> and the server answers 401. Copy the value into a variable with your own name and use that. Also check for a space at the start or end of an <code>Authorization</code> header: Claude Code does not trim it. And if a header you set is rejected, Claude Code reports a failed connection instead of falling back to OAuth: fix the token, or remove the header to sign in with <code>claude mcp login &lt;name&gt;</code>.</p>
+</section>
+
+<section class="card faq">
+  <h2>8. The server starts too slowly</h2>
+  <p>A server that downloads itself on start (for example through <code>npx</code>) can miss the startup timeout. Raise it with the <code>MCP_TIMEOUT</code> environment variable in milliseconds, for example <code>MCP_TIMEOUT=10000 claude</code> for 10 seconds. A local server's first failed connection is not retried: choose Reconnect in <code>/mcp</code> after fixing it.</p>
+</section>
+
+<section class="card faq">
+  <h2>9. The name is reserved</h2>
+  <p>Servers named <code>workspace</code>, <code>claude-in-chrome</code>, <code>computer-use</code>, <code>Claude Preview</code> or <code>Claude Browser</code> are skipped when Claude Code loads. Rename yours.</p>
+</section>
+
+<section class="card faq">
+  <h2>10. <code>claude mcp add</code> ate the server's own flags</h2>
+  <p>For a local server, put <code>--</code> before the server's command, or Claude Code reads flags such as <code>--port</code> as its own: <code>claude mcp add --transport stdio db -- node db-server.js --port 5432</code>. A successful add prints <code>Added ...</code>.</p>
+</section>
+
+<section class="card">
+  <h2>Catch these while you type</h2>
+  <p><b>Claude Code Setup Lint</b> is a free extension for VS Code, Cursor and VSCodium. In <code>.mcp.json</code> it marks the <code>servers</code> key, a <code>url</code> without <code>type</code>, trailing commas, a server without <code>command</code> or <code>url</code> and secrets typed into the file, with one click fixes for the common ones. It also checks settings, permission rules, hooks and subagents. It runs locally and sends nothing anywhere.</p>
+  <p><a class="btn" href="https://github.com/machinebout/claude-setup-lint/tree/main/vscode" rel="noopener">Get the free extension</a>
+  <a class="btn ghost" href="/claude-code-mcp-json/">.mcp.json checker in the browser</a></p>
+</section>
+
+<section class="card">
+  <h2>Or have the whole setup checked</h2>
+  <p>Send a repository and get a pull request back within 3 days: config fixed, permission rules for your stack, a tested guard hook against dangerous commands, a CLAUDE.md written from your code and a report of every finding. US$49 per repository, full refund if it is late or not as described.</p>
+  <p><a class="btn" href="/claude-code-setup-audit/">See the setup audit</a>
+  <a class="btn ghost" href="/claude-code-hook-not-running/">Hook not running?</a></p>
+</section>
+
+<footer>Independent, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. Source: the MCP reference at code.claude.com, read on 19 December 2026.</footer>
+</main>
+</body>
+</html>
