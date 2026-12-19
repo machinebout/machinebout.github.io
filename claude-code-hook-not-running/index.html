@@ -71,18 +71,18 @@ img.shot{max-width:100%;height:auto;border:1px solid #333;border-radius:6px}
 <body>
 <header style="max-width:900px">
   <h1>Claude Code hook <span>not running?</span></h1>
-  <p class="lead">Claude Code does not warn you when a hook is set up wrong. It simply never runs, or it runs and does not block. These are the nine quiet causes, in the order worth checking, each with the exact fix. Facts are from the official hooks reference as of December 2026.</p>
+  <p class="lead">Most hook mistakes give no error while you work: the hook simply never runs, or it runs and does not block. These are the nine causes, in the order worth checking, each with the exact fix. Facts are from the official hooks reference as of December 2026.</p>
 </header>
 
 <main class="guide">
 <section class="card faq">
   <h2>First: is the hook loaded at all?</h2>
-  <p>Type <code>/hooks</code> in a Claude Code session. It opens a read only list of every hook Claude Code has loaded, with the file each one comes from. If yours is missing there, the cause is 1, 2 or 3 below. If it is listed but does nothing, look at 4 to 9. For the full story of one run, start a new session with <code>claude --debug</code>.</p>
+  <p>Type <code>/hooks</code> in a Claude Code session. It opens a read only list of every hook Claude Code has loaded, with the file each one comes from. If yours is missing there, the cause is 1, 2 or 3 below. <code>/status</code> shows which settings files loaded, and <code>claude doctor</code> lists every settings entry Claude Code rejected. If it is listed but does nothing, look at 4 to 9. For the full story of one run, start a new session with <code>claude --debug</code>.</p>
 </section>
 
 <section class="card faq">
   <h2>1. The event name is misspelled or has the wrong capital letters</h2>
-  <p>Event names are keys in the <code>hooks</code> object and must match exactly: <code>PreToolUse</code>, not <code>PreToolUSE</code>, <code>preToolUse</code> or <code>PreToolUseHook</code>. A hook under a name Claude Code does not know never runs. Compare your key with the table of all 35 events at the end of this page.</p>
+  <p>Event names are keys in the <code>hooks</code> object and must match exactly: <code>PreToolUse</code>, not <code>PreToolUSE</code>, <code>preToolUse</code> or <code>PreToolUseHook</code>. A hook under a name Claude Code does not know never runs: Claude Code skips that entry and shows a Settings Warning when an interactive session starts (easy to click past), prints it on stderr in a <code>claude -p</code> run, and lists it in <code>claude doctor</code>. Compare your key with the table of all 35 events at the end of this page.</p>
   <p><img class="shot" src="hook-typo.png" width="1280" height="641" alt="VS Code marks PreToolUSE as an error and offers the quick fix Rename PreToolUSE to PreToolUse" loading="lazy"></p>
   <p>Screenshot: the free editor extension below marks the wrong name while you type and renames it in one click.</p>
 </section>
