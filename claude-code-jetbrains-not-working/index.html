@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code JetBrains plugin not working? "No available IDEs detected", WSL2 and command not found fixed</title>
+<meta name="description" content="Fixes for Claude Code in IntelliJ, PyCharm, WebStorm and other JetBrains IDEs: No available IDEs detected, WSL2 firewall rule and mirrored networking, command not found when clicking the icon, plugin features missing, Remote Development, and the network setting that is on by default on Windows.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-jetbrains-not-working/">
+<meta property="og:title" content="Claude Code JetBrains plugin not working? IDE not detected and WSL2 fixes">
+<meta property="og:description" content="No available IDEs detected, WSL2 firewall rule, mirrored networking, command not found, Remote Development.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-jetbrains-not-working/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+pre{overflow-x:auto;white-space:pre-wrap}
+@media (max-width:600px){p code,li code{overflow-wrap:anywhere}}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>Claude Code in JetBrains <span>not working?</span></h1>
+  <p class="lead">IntelliJ IDEA, PyCharm, WebStorm, GoLand and the other JetBrains IDEs connect to Claude Code through a plugin. These are the documented failures and their fixes, as of December 2026.</p>
+</header>
+<!--topcta2-->
+<p class="topcta" style="box-sizing:border-box;width:calc(100% - 40px);max-width:900px;margin:0 auto 18px;padding:10px 14px;border:1px solid rgba(127,127,127,.35);border-radius:10px">Short on time? Send us the repository and get the whole Claude Code setup fixed in a pull request within 3 days: US$49, full refund if late. <a href="/claude-code-setup-audit/">See the setup audit</a>.</p>
+
+<main class="guide">
+<section class="card faq">
+  <h2>1. /ide says "No available IDEs detected"</h2>
+  <ul>
+    <li>Check that the plugin is installed and enabled, then restart the IDE completely.</li>
+    <li>Expected it to connect without running <code>/ide</code>? That happens when you start <code>claude</code> from the IDE's own integrated terminal.</li>
+    <li>On WSL2, see 2 and 3: the usual cause is WSL2's NAT networking or Windows Firewall. WSL1 is not affected.</li>
+  </ul>
+</section>
+
+<section class="card faq">
+  <h2>2. WSL2: allow the traffic through Windows Firewall (recommended)</h2>
+  <p>This keeps your WSL2 networking mode. Inside WSL run <code>hostname -I</code> and take the first two parts of the address plus <code>.0.0/16</code> (for <code>172.21.123.45</code> that is <code>172.21.0.0/16</code>). Then in PowerShell <b>as Administrator</b>, with your own range:</p>
+<pre>New-NetFirewallRule -DisplayName "Allow WSL2 Internal Traffic" -Direction Inbound -Protocol TCP -Action Allow -RemoteAddress 172.21.0.0/16 -LocalAddress 172.21.0.0/16</pre>
+  <p>Close and reopen both the IDE and Claude Code.</p>
+</section>
+
+<section class="card faq">
+  <h2>3. WSL2: or switch to mirrored networking (Windows 11 22H2+)</h2>
+  <p>Add this to <code>.wslconfig</code> in your Windows user folder, then run <code>wsl --shutdown</code> from PowerShell. On Windows 10 use the firewall rule instead.</p>
+<pre>[wsl2]
+networkingMode=mirrored</pre>
+</section>
+
+<section class="card faq">
+  <h2>4. Clicking the Claude icon says "command not found"</h2>
+  <p>Check that Claude Code is installed: <code>claude --version</code> in a terminal (not found? see <a href="/claude-code-windows-not-working/">install errors on Windows</a>). Then set the Claude command path in the plugin settings. On WSL, use the WSL command form from the plugin's configuration.</p>
+</section>
+
+<section class="card faq">
+  <h2>5. Plugin installed, but no Claude Code features</h2>
+  <ul>
+    <li>Run Claude Code from the project root folder.</li>
+    <li>Check that the plugin is enabled in the IDE settings.</li>
+    <li>Restart the IDE completely; the docs note it may take more than one restart.</li>
+    <li>Remote Development: the plugin must be installed on the remote host.</li>
+  </ul>
+</section>
+
+<section class="card faq">
+  <h2>6. Turn off the network setting on Windows when you can</h2>
+  <p><b>Accept connections from all network interfaces</b> (Settings, Tools, Claude Code [Beta], Networking (Advanced)) is <b>on by default on Windows</b>, so the plugin's local server port is reachable from your network, and session traffic and the token travel in clear text when Claude Code connects over the network. Turn it off and restart the IDE unless Claude Code cannot reach the IDE over loopback (WSL2 with NAT); on WSL2, switch to mirrored networking first (3).</p>
+</section>
+
+<section class="card faq">
+  <h2>7. Keep secrets out of the selection context</h2>
+  <p>While connected, your current selection and the active file's path go with every prompt. To keep a file such as <code>.env</code> out, add a <code>Read</code> deny rule for its path; it blocks both the selected text and the open file notice. The plugin's MCP server is named <code>ide</code> and hidden from <code>/mcp</code>; the only tool the model sees is <code>mcp__ide__getDiagnostics</code>, which matters if a <code>PreToolUse</code> hook allowlists MCP tools.</p>
+</section>
+
+<section class="card faq">
+  <h2>8. Edits in acceptEdits or auto mode</h2>
+  <p>The docs warn that in <code>acceptEdits</code> mode Claude Code may change IDE configuration files that the IDE runs on its own, which can get around Bash permission prompts. Consider Manual mode for edits in JetBrains IDEs; see <a href="/claude-code-auto-mode-turn-off/">how to switch modes</a>.</p>
+</section>
+
+<section class="card">
+  <h2>Using VS Code, Cursor or VSCodium too?</h2>
+  <p>The free <b>Claude Code Setup Lint</b> extension marks mistakes in <code>.mcp.json</code>, <code>.claude/settings.json</code>, hooks, subagents and skills while you type. It is also a command line tool you can run from any IDE's terminal or in CI. It runs locally and sends nothing anywhere.</p>
+  <p><a class="btn" href="https://github.com/machinebout/claude-setup-lint" rel="noopener">Get the free linter</a>
+  <a class="btn ghost" href="/claude-code-troubleshooting/">All troubleshooting guides</a></p>
+</section>
+
+<section class="card">
+  <h2>Or have the whole setup done</h2>
+  <p>Send a repository and get a pull request back within 3 days: config fixed, permission rules for your stack, a tested guard hook against dangerous commands, a CLAUDE.md written from your code and a report of every finding. US$49 per repository, full refund if it is late or not as described.</p>
+  <p><a class="btn" href="/claude-code-setup-audit/">See the setup audit</a></p>
+</section>
+
+<footer>Independent, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. Source: the JetBrains integration page at code.claude.com, read on 19 December 2026.</footer>
+</main>
+</body>
+</html>
