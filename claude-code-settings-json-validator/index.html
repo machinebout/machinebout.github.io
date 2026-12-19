@@ -45,7 +45,7 @@ code{font-family:Consolas,"Cascadia Mono",Menlo,monospace;font-size:.92em;backgr
 </section>
 <section class="card">
   <h2>What it checks</h2>
-  <p><b>Hooks:</b> an event name Claude Code does not know (<code>PreToolUSE</code>), with the closest real one; a handler placed straight under its event instead of inside a matcher group's <code>"hooks"</code> list; a matcher group with no <code>"hooks"</code> list; a <code>matcher</code> written as an array or with a lower case tool name; a <code>matcher</code> on an event without matcher support, such as <code>Stop</code> (silently ignored); a <code>timeout</code> written in milliseconds (it is in seconds); <code>mcpServers</code> in settings.json, which never reads it.</p>
+  <p><b>Hooks:</b> an event name Claude Code does not know (<code>PreToolUSE</code>), with the closest real one; a handler placed straight under its event instead of inside a matcher group's <code>"hooks"</code> list; a matcher group with no <code>"hooks"</code> list; a <code>matcher</code> written as an array or with a lower case tool name; a <code>matcher</code> on an event without matcher support, such as <code>Stop</code> (silently ignored); a <code>timeout</code> written in milliseconds (it is in seconds); an <code>if</code> on an event that does not evaluate it (the hook never runs); <code>once</code> in a settings file (ignored); a handler without its <code>type</code>, <code>command</code> or <code>url</code>; a <code>command</code> that is more than the executable while <code>args</code> is set; <code>mcpServers</code> in settings.json, which never reads it.</p>
   <p><b>Permission rules:</b> paths on <code>Write</code>, <code>Grep</code> or <code>Glob</code> (use <code>Edit</code> or <code>Read</code>), <code>:*</code> anywhere but the end of a Bash rule, wildcards in an allow rule's tool name, allow rules wider than they look, Windows paths, <code>WebFetch</code> rules without <code>domain:</code>.</p>
   <p>The rules come from the official Claude Code documentation (hooks reference, permissions, Debug your configuration), read in December 2026. It is the same rule set as the open source command line tool <a href="https://github.com/machinebout/claude-setup-lint">claude-setup-lint</a> (MIT), which also runs as a GitHub Action and an MCP server. It checks the file's shape and rules; it does not run your hook scripts.</p>
 </section>
@@ -83,9 +83,48 @@ var NO_MATCHER = ["CwdChanged", "UserPromptSubmit", "PostToolBatch", "Stop", "Te
   "WorktreeCreate", "WorktreeRemove", "MessageDisplay"];
 
 // hooks.md common fields: "timeout": "Seconds before canceling" (command hooks default to 600 seconds).
+// hooks.md common fields: "if" is "Only evaluated on" these events; "On other events, a hook with if set doesn't run".
+var IF_EVENTS = ["PreToolUse", "PostToolUse", "PostToolUseFailure", "PermissionRequest", "PermissionDenied", "PreSkillShellCommand"];
+var TYPES = ["command", "http", "mcp_tool", "prompt", "agent"];
+function lineOfValue(text, key, val) {
+  return nthLine(text, new RegExp("\"" + key + "\"\\s*:\\s*" + escRe(JSON.stringify(val))), 0);
+}
 function handlerFindings(ev, entry, text, add) {
   entry.hooks.forEach(function (h) {
-    if (!h || typeof h !== "object" || typeof h.timeout !== "number" || h.timeout < 1000) return;
+    if (!h || typeof h !== "object" || Array.isArray(h)) return;
+    var evLine = nthLine(text, new RegExp("\"" + escRe(ev) + "\"\\s*:"), 0);
+    if (h.type === undefined) {
+      add("bad", "handler-type", evLine, "A " + ev + " hook handler has no \"type\". It must be one of " + TYPES.join(", ") + ".");
+    } else if (TYPES.indexOf(h.type) < 0) {
+      add("bad", "handler-type", lineOfValue(text, "type", h.type), "\"type\": " + JSON.stringify(h.type) + " is not a hook type. It must be one of " + TYPES.join(", ") + ".");
+    }
+    // hooks.md command hook fields: command is required; http hook fields: url is required.
+    if (h.type === "command" && typeof h.command !== "string") {
+      add("bad", "handler-missing", evLine, "A " + ev + " command hook has no \"command\" string, which is required.");
+    }
+    if (h.type === "http" && typeof h.url !== "string") {
+      add("bad", "handler-missing", evLine, "A " + ev + " http hook has no \"url\" string, which is required.");
+    }
+    // hooks.md exec form note: with args, a bare command name with whitespace makes the spawn fail.
+    if (h.type === "command" && Array.isArray(h.args) && typeof h.command === "string" && /\s/.test(h.command.trim()) && !/[\/\\]/.test(h.command)) {
+      add("bad", "exec-command-space", lineOfValue(text, "command", h.command),
+        "With \"args\" set, \"command\" is the executable only, so " + JSON.stringify(h.command) + " cannot be spawned (there is no executable by that name). Move the extra words into \"args\".");
+    }
+    if (typeof h["if"] === "string") {
+      if (IF_EVENTS.indexOf(ev) < 0) {
+        add("bad", "if-wrong-event", lineOfValue(text, "if", h["if"]),
+          "\"if\" is only evaluated on " + IF_EVENTS.join(", ") + ". On " + ev + " a hook with \"if\" set does not run. Remove \"if\" and filter inside the script.");
+      } else if (/&&|\|\|/.test(h["if"].replace(/\([^)]*\)/g, ""))) {
+        add("warn", "if-combined", lineOfValue(text, "if", h["if"]),
+          "\"if\" holds exactly one permission rule; there is no && or || syntax. Define a separate hook handler for each condition.");
+      }
+    }
+    // hooks.md common fields: once is "Only honored for hooks declared in skill frontmatter; ignored in settings files".
+    if (h.once !== undefined) {
+      add("warn", "once-ignored", nthLine(text, /"once"\s*:/, 0),
+        "\"once\" is only honored for hooks in skill frontmatter. In a settings file it is ignored, so this " + ev + " hook runs every time.");
+    }
+    if (typeof h.timeout !== "number" || h.timeout < 1000) return;
     add("warn", "timeout-ms", nthLine(text, new RegExp("\"timeout\"\\s*:\\s*" + escRe(String(h.timeout)) + "(?![0-9])"), 0),
       "\"timeout\": " + h.timeout + " is in seconds, so this " + ev + " hook may run for " + Math.round(h.timeout / 60) +
       " minutes before it is canceled. For " + h.timeout / 1000 + " seconds write " + h.timeout / 1000 + ".");
