@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code login not working? 403 Forbidden, OAuth error, Login expired and 7 more fixes</title>
+<meta name="description" content="Fixes for Claude Code sign-in problems: browser does not open, localhost connection error in WSL2, SSH or containers, That doesn't look like the full code, OAuth error: Invalid code, API Error: 403 Request not allowed, Login expired, access not granted, Bedrock or Vertex credentials.">
+<link rel="canonical" href="https://machinebout.github.io/claude-code-login-not-working/">
+<meta property="og:title" content="Claude Code login not working? 10 sign-in errors and their fixes">
+<meta property="og:description" content="Browser does not open, localhost error in WSL2 or SSH, invalid code, 403 after login, login keeps expiring, access not granted.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://machinebout.github.io/claude-code-login-not-working/">
+<style>
+:root{--bg:#181614;--panel:#211e1b;--line:#38332e;--ink:#f5f0e8;--muted:#a69c90;--accent:#d97757;--ok:#8fbf7f;--warn:#e5c07b;--bad:#e06c75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--accent)}
+header{padding:34px 20px 10px;max-width:1180px;margin:0 auto}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);max-width:780px;margin:0}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{font-size:27px}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:22px 0 10px}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;background:#151311;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;font:inherit}
+input[type=text]:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:64px}
+textarea.mono{font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.checks label{display:flex;gap:9px;align-items:flex-start;color:var(--ink);font-size:15px;margin:7px 0;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--accent)}
+.out{position:sticky;top:14px;align-self:start}
+#out{width:100%;height:430px;font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace;white-space:pre;overflow:auto;tab-size:2}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .name{font-family:Consolas,Menlo,monospace;color:var(--accent);font-weight:700;margin-right:auto;word-break:break-all}
+.btn{background:var(--accent);color:#1b1512;border:0;border-radius:7px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.meta{font-size:13px;color:var(--muted);margin-top:8px}
+.wide{grid-column:1/-1}
+.cta{border-color:var(--accent)}
+.cta h3{margin:0 0 6px;font-size:21px}
+.cta p{margin:6px 0;color:var(--muted)}
+.cta .btn{display:inline-block;text-decoration:none;margin:10px 10px 0 0}
+.faq h3{font-size:17px;margin:18px 0 4px}
+.faq p,.faq li,.faq td{color:#d9d1c6}
+code{background:#151311;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:.92em}
+ul.notes{list-style:none;margin:10px 0 0;padding:0}
+ul.notes li{border-left:3px solid var(--line);padding:5px 0 5px 10px;margin:7px 0;font-size:14px;color:#d9d1c6}
+ul.notes li.bad{border-color:var(--bad)}
+ul.notes li.warn{border-color:var(--warn)}
+ul.notes li.ok{border-color:var(--ok)}
+ul.notes li em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;margin-right:6px}
+li.bad em{color:var(--bad)}li.warn em{color:var(--warn)}li.ok em{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+main.guide{display:block;max-width:900px}
+main.guide section.card{margin-bottom:22px}
+.faq li{margin:6px 0}
+pre{overflow-x:auto;white-space:pre-wrap}
+@media (max-width:600px){p code,li code{word-break:break-all}}
+</style>
+</head>
+<body>
+<header style="max-width:900px">
+  <h1>Claude Code <span>login not working?</span></h1>
+  <p class="lead">Match the message you see to a fix below. Facts are from the official login troubleshooting guide as of December 2026.</p>
+</header>
+
+<main class="guide">
+<section class="card faq">
+  <h2>0. Try a clean sign in first</h2>
+  <p>It fixes most unclear cases: run <code>/logout</code>, close Claude Code, start <code>claude</code> again and sign in. If the browser does not open, press <code>c</code> to copy the sign-in URL and paste it into a browser yourself; that also helps when the URL wraps in a narrow or SSH terminal and cannot be clicked.</p>
+</section>
+
+<section class="card faq">
+  <h2>1. That doesn't look like the full code / OAuth error: Invalid code</h2>
+  <p>Copy the <b>whole</b> code from the browser, including the <code>#</code> in the middle. <code>Invalid code</code> means the code expired or was cut while copying: press Enter to retry and finish quickly after the browser opens.</p>
+</section>
+
+<section class="card faq">
+  <h2>2. No browser, or a localhost connection error, in WSL2, SSH or a container</h2>
+  <p>You do not need to fix either one. Copy the login URL (press <code>c</code> at the prompt, or copy what <code>claude auth login</code> prints), open it in a browser on your own machine and sign in. The browser then shows a code instead of going back to <code>localhost</code>. Paste it at the prompt that begins <code>Paste code here</code>.</p>
+  <p>On WSL2 you can let Claude Code open your Windows browser next time:</p>
+<pre>export BROWSER="/mnt/c/Program Files/Google/Chrome/Application/chrome.exe"
+claude</pre>
+</section>
+
+<section class="card faq">
+  <h2>3. Pasting the code does nothing</h2>
+  <p>Your terminal's paste shortcut is not reaching the input. Try the alternate paste (often right click or Shift+Insert in Windows Terminal), or sign in with <code>claude auth login</code>, which reads the pasted code from standard input. This also applies on native Windows.</p>
+</section>
+
+<section class="card faq">
+  <h2>4. API Error: 403 Request not allowed, right after login</h2>
+  <ul>
+    <li>Pro, Max or Ultra: check that the subscription is active at claude.ai/settings.</li>
+    <li>Anthropic Console: your account needs the "Claude Code" or "Developer" role; an admin assigns it on the Console's Members page.</li>
+    <li>Behind a corporate proxy: it can interfere with API requests; set up the proxy as the network configuration docs describe.</li>
+  </ul>
+</section>
+
+<section class="card faq">
+  <h2>5. Claude Code access has not been granted for this account</h2>
+  <p>Shown as <code>Authorization failed</code> on the sign-in page. Your Claude Enterprise organization gave you the Custom role and none of your groups' custom roles grants Claude Code. Nothing on your side fixes it: an Owner must assign a custom role with Claude Code access, or change your role to a standard one such as User. Then run <code>claude</code> and sign in again.</p>
+</section>
+
+<section class="card faq">
+  <h2>6. This organization has been disabled, while your subscription is active</h2>
+  <p>The credential Claude Code sent belongs to a disabled organization, often an old <code>ANTHROPIC_API_KEY</code> (a previous employer or project) that is used in place of your subscription. If the message says <code>to use your subscription instead</code>, unset it and relaunch: <code>unset ANTHROPIC_API_KEY</code>, or <code>Remove-Item Env:ANTHROPIC_API_KEY</code> in PowerShell. To make it stick, remove it from <code>~/.zshrc</code>, <code>~/.bashrc</code>, <code>~/.profile</code>, your PowerShell <code>$PROFILE</code> or Windows User environment variables, any <code>.env</code> you load, and the <code>env</code> block of your settings files. <code>/status</code> shows which credential is active. A message starting <code>API Error: 400</code> points at another credential, such as your saved login or an <code>apiKeyHelper</code> key.</p>
+</section>
+
+<section class="card faq">
+  <h2>7. Login expired &middot; Please run /login, again and again</h2>
+  <ul>
+    <li>Run <code>/login</code>. If it keeps happening, check that the system clock is right: token checks depend on it.</li>
+    <li>Did you copy your saved login (for example <code>.credentials.json</code>) to another machine? Run <code>/login</code> on each machine and stop copying it.</li>
+    <li>Another program that uses your saved login, such as a usage display tool, can cause it: quit it and sign in again.</li>
+    <li>Versions before 2.1.211 could log out every open session after the machine woke from sleep: update.</li>
+  </ul>
+</section>
+
+<section class="card faq">
+  <h2>8. API Error: 401 with the config folder on a network drive</h2>
+  <p>If <code>~/.claude</code> (or your <code>CLAUDE_CONFIG_DIR</code>) sits on a network filesystem that is full, the renewed login cannot be saved, even though <code>claude auth login</code> may print <code>Login successful.</code> Free space there, then sign in again.</p>
+</section>
+
+<section class="card faq">
+  <h2>9. macOS: the Keychain is locked or out of sync</h2>
+  <p>When the Keychain rejects the write (locked in an SSH session, or its password out of sync), the login goes to the plain text <code>~/.claude/.credentials.json</code> instead. Run <code>claude doctor</code> and look for <code>macOS Keychain is not writable</code>; unlock with <code>security unlock-keychain ~/Library/Keychains/login.keychain-db</code> or resync the Keychain password in Keychain Access. Then <code>/logout</code> and <code>/login</code> (this also removes saved MCP server logins and plugin secrets, so expect to enter them again).</p>
+</section>
+
+<section class="card faq">
+  <h2>10. Amazon Bedrock, Google Cloud or Microsoft Foundry credentials not loading</h2>
+  <p>Messages: <code>Could not load credentials from any providers</code> (Bedrock), <code>Could not load the default credentials</code> (Google Cloud), <code>ChainedTokenCredential authentication failed</code> (Foundry). The provider CLI is not signed in in this shell: check <code>aws sts get-caller-identity</code>; for Google Cloud set <code>ANTHROPIC_VERTEX_PROJECT_ID</code> and <code>CLOUD_ML_REGION</code> and run <code>gcloud auth application-default login</code>; for Foundry set <code>ANTHROPIC_FOUNDRY_API_KEY</code> or run <code>az login</code>. Works in the terminal but not in VS Code or JetBrains? The editor did not inherit your shell variables: set them in the editor, or start it from that terminal.</p>
+</section>
+
+<section class="card">
+  <h2>Signed in? Next stop: your setup</h2>
+  <p>The free <b>Claude Code Setup Lint</b> marks mistakes in <code>.mcp.json</code>, <code>.claude/settings.json</code>, hooks, subagents and skills while you type in VS Code, Cursor and VSCodium. It runs locally and sends nothing anywhere.</p>
+  <p><a class="btn" href="https://github.com/machinebout/claude-setup-lint/tree/main/vscode" rel="noopener">Get the free extension</a>
+  <a class="btn ghost" href="/claude-code-api-error-529-overloaded/">API Error 529, 500, 429?</a>
+  <a class="btn ghost" href="/claude-code-troubleshooting/">All troubleshooting guides</a></p>
+</section>
+
+<section class="card">
+  <h2>Or have the whole setup done</h2>
+  <p>Send a repository and get a pull request back within 3 days: config fixed, permission rules for your stack, a tested guard hook against dangerous commands, a CLAUDE.md written from your code and a report of every finding. US$49 per repository, full refund if it is late or not as described.</p>
+  <p><a class="btn" href="/claude-code-setup-audit/">See the setup audit</a></p>
+</section>
+
+<footer>Independent, not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic. Source: the installation and login troubleshooting guide at code.claude.com, read on 19 December 2026.</footer>
+</main>
+</body>
+</html>
