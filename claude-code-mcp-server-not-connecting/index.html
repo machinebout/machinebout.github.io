@@ -88,6 +88,7 @@ img.shot{max-width:100%;height:auto;border:1px solid #333;border-radius:6px}
 <section class="card faq">
   <h2>1. The file says <code>servers</code>, not <code>mcpServers</code></h2>
   <p>A project's <code>.mcp.json</code> lists its servers under <code>"mcpServers"</code>. Files copied from other editors often use <code>"servers"</code> (the key of VS Code's own <code>mcp.json</code>), and then Claude Code finds no servers in the file.</p>
+  <p>One exception: Visual Studio reads a <code>.mcp.json</code> at the root of a solution too, and it expects <code>"servers"</code>. If your team uses the file for Visual Studio, check that Visual Studio still loads it before you rename the key.</p>
 <pre><code>{
   "mcpServers": {
     "db": { "command": "node", "args": ["db-server.js"] }
