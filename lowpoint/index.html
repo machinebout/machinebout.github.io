@@ -10,6 +10,10 @@
 <meta property="og:description" content="See the week your business runs short of cash before it arrives. No sign-up, nothing uploaded.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://machinebout.github.io/lowpoint/">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#f6f7f5;--card:#fff;--line:#d9ddd8;--ink:#17231f;--muted:#5d6b66;--acc:#0f766e;--accbg:#e6f4f1;--warn:#b45309;--warnbg:#fef3c7;--bad:#b91c1c;--badbg:#fee2e2;--in:#fffbea}
 *{box-sizing:border-box}
@@ -301,5 +305,6 @@ footer{max-width:1160px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
   drawAll();
 })();
 </script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){})})}</script>
 </body>
 </html>
